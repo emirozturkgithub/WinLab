@@ -1,0 +1,10 @@
+{
+  "appName": "WinLab",
+  "currentVersion": "0.1.0-beta",
+  "buildDate": "2026-12-26",
+  "channel": "beta",
+  "allowPrerelease": true,
+  "repoUrl": "https://github.com/emirozturkgithub/WinLab",
+  "manifestUrl": "https://raw.githubusercontent.com/emirozturkgithub/WinLab/main/release-manifest.json",
+  "timeoutSec": 10
+}
