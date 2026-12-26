@@ -1,0 +1,3198 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" id="metaDesc" content="WinLab v0.1.0-beta: 519+ reversible Windows 10 and 11 tweaks, 8 Pro Hubs, ISO Studio, Time Machine, Drift Guard, and silent CLI automation.">
+  <title>WinLab v0.1.0-beta — Reversible Windows 10 and 11 utility</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='12' fill='%230C0D10' stroke='%2322252E' stroke-width='3'/%3E%3Cpath d='M36 14L20 35h11l-3 15 16-21H33l3-15z' fill='%233B82F6'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      var root = document.documentElement;
+      try {
+        var saved = localStorage.getItem('winlab-docs-theme');
+        if (saved === 'light' || saved === 'dark') {
+          root.setAttribute('data-theme', saved);
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+          root.setAttribute('data-theme', 'light');
+        }
+        var savedLang = localStorage.getItem('winlab-docs-lang');
+        if (savedLang === 'en' || savedLang === 'tr') {
+          root.setAttribute('lang', savedLang);
+        } else {
+          root.setAttribute('lang', 'en');
+        }
+      } catch (e) {}
+      if (!window.matchMedia || !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        root.classList.add('js-motion');
+      }
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #0C0D10;
+      --bg-subtle: #101217;
+      --surface: #13151A;
+      --surface-2: #181B22;
+      --surface-nav: rgba(12, 13, 16, 0.86);
+      --border: #22252E;
+      --border-hover: #343947;
+      --text: #ECEEF2;
+      --text-muted: #98A0AE;
+      --text-faint: #687080;
+      --accent: #3B82F6;
+      --accent-hover: #2563EB;
+      --accent-soft: rgba(59, 130, 246, 0.11);
+      --accent-border: rgba(59, 130, 246, 0.36);
+      --ok: #34D399;
+      --ok-soft: rgba(52, 211, 153, 0.10);
+      --warn: #FBBF24;
+      --warn-bg: #1B160C;
+      --warn-border: rgba(245, 158, 11, 0.45);
+      --warn-title: #FBBF24;
+      --warn-text: #E5D7B8;
+      --danger: #F87171;
+      --danger-soft: rgba(248, 113, 113, 0.10);
+      --term-bg: #090A0D;
+      --term-surface: #111319;
+      --term-border: #1F232C;
+      --term-text: #D7DCE6;
+      --term-muted: #7C8596;
+      --radius: 10px;
+      --radius-sm: 6px;
+      --shadow-win: 0 20px 50px rgba(0, 0, 0, 0.45);
+      --font-sans: "Segoe UI Variable Text", "Segoe UI", "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-display: "Segoe UI Variable Display", "Segoe UI", "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "Cascadia Mono", "Cascadia Code", "Consolas", ui-monospace, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html[data-theme="light"] {
+      --bg: #F6F7F9;
+      --bg-subtle: #EDF0F5;
+      --surface: #FFFFFF;
+      --surface-2: #F1F3F7;
+      --surface-nav: rgba(246, 247, 249, 0.88);
+      --border: #DFE3EB;
+      --border-hover: #BDC5D4;
+      --text: #111318;
+      --text-muted: #4E5666;
+      --text-faint: #6B7485;
+      --accent: #2563EB;
+      --accent-hover: #1D4ED8;
+      --accent-soft: rgba(37, 99, 235, 0.08);
+      --accent-border: rgba(37, 99, 235, 0.32);
+      --ok: #059669;
+      --ok-soft: rgba(5, 150, 105, 0.09);
+      --warn: #D97706;
+      --warn-bg: #FEF7E0;
+      --warn-border: #D97706;
+      --warn-title: #B45309;
+      --warn-text: #78350F;
+      --danger: #DC2626;
+      --danger-soft: rgba(220, 38, 38, 0.08);
+      --term-bg: #111318;
+      --term-surface: #181B22;
+      --term-border: #262A36;
+      --term-text: #E2E6EE;
+      --term-muted: #8B94A6;
+      --shadow-win: 0 18px 40px rgba(17, 19, 24, 0.10);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.62;
+      font-size: 15px;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: hidden;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, kbd, pre { font-family: var(--font-mono); }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Live scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      z-index: 70;
+      background: transparent;
+      pointer-events: none;
+    }
+    .scroll-progress-bar {
+      width: 100%;
+      height: 100%;
+      background: var(--accent);
+      transform-origin: 0 50%;
+      transform: scaleX(0);
+      will-change: transform;
+    }
+
+    /* Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--surface-nav);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 58px;
+      gap: 20px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.95rem;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .brand:hover { text-decoration: none; }
+    .brand-mark {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+    .brand-ver {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-faint);
+      padding-left: 6px;
+      border-left: 1px solid var(--border);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .nav-links a {
+      color: var(--text-muted);
+      font-size: 0.865rem;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: color 0.16s ease;
+    }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 34px;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+    }
+    .icon-btn:hover {
+      border-color: var(--border-hover);
+      color: var(--text);
+    }
+    .lang-btn {
+      font-family: var(--font-mono);
+      font-size: 0.77rem;
+      gap: 5px;
+      padding: 0 10px;
+    }
+    .lang-opt { color: var(--text-faint); transition: color 0.15s ease; }
+    .lang-opt.active { color: var(--accent); font-weight: 700; }
+    .lang-sep { color: var(--border-hover); }
+    .mobile-toggle { display: none; }
+
+    /* Shared Inline Code */
+    p code, li code, .inline-code {
+      font-size: 0.84em;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border-hover);
+      border-bottom-width: 2px;
+      border-radius: 5px;
+    }
+
+    /* Scroll reveal */
+    html.js-motion [data-reveal] {
+      opacity: 0;
+      transform: translateY(18px);
+      transition:
+        opacity 0.54s var(--ease) calc(var(--stagger, 0) * 60ms),
+        transform 0.54s var(--ease) calc(var(--stagger, 0) * 60ms);
+    }
+    html.js-motion [data-reveal].is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 56px;
+      border-bottom: 1px solid var(--border);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+      gap: 44px;
+      align-items: center;
+    }
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+      font-family: var(--font-mono);
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+      letter-spacing: 0.01em;
+    }
+    .hero-meta span, .hero-meta strong { white-space: nowrap; }
+    .hero-meta-sep { color: var(--border-hover); }
+    .hero-meta strong { color: var(--accent); font-weight: 600; }
+
+    h1 {
+      margin: 0 0 18px;
+      font-family: var(--font-display);
+      font-size: clamp(2.05rem, 3.8vw, 2.95rem);
+      font-weight: 650;
+      line-height: 1.13;
+      letter-spacing: -0.03em;
+      color: var(--text);
+    }
+    .hero-lead {
+      margin: 0 0 28px;
+      color: var(--text-muted);
+      font-size: 1rem;
+      line-height: 1.66;
+      max-width: 54ch;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 36px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 17px;
+      border-radius: var(--radius-sm);
+      font-size: 0.89rem;
+      font-weight: 500;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+    .btn:hover { text-decoration: none; }
+    .btn-primary {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover {
+      border-color: var(--border-hover);
+      background: var(--surface-2);
+    }
+
+    /* Editorial Metrics Strip */
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+      gap: 16px;
+    }
+    .metric-item {
+      padding-right: 12px;
+      border-right: 1px solid var(--border);
+    }
+    .metric-item:last-child { border-right: none; padding-right: 0; }
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+    .metric-lbl {
+      margin-top: 4px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Interactive Hero Preview Window */
+    .preview-win {
+      background: var(--term-bg);
+      color: var(--term-text);
+      border: 1px solid var(--term-border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-win);
+      overflow: hidden;
+    }
+    .win-chrome {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      background: var(--term-surface);
+      border-bottom: 1px solid var(--term-border);
+    }
+    .win-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--term-muted);
+      white-space: nowrap;
+    }
+    .win-status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .win-tabs {
+      display: inline-flex;
+      background: var(--term-bg);
+      border: 1px solid var(--term-border);
+      border-radius: 6px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .win-tab {
+      border: none;
+      background: transparent;
+      color: var(--term-muted);
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .win-tab:hover { color: var(--term-text); }
+    .win-tab.active {
+      background: var(--term-surface);
+      color: #FFFFFF;
+      box-shadow: inset 0 0 0 1px #2D3240;
+    }
+
+    .win-body {
+      padding: 16px;
+      min-height: 318px;
+      display: flex;
+      flex-direction: column;
+    }
+    .win-pane {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+    }
+    .win-pane.active {
+      display: flex;
+      animation: paneFade 0.24s var(--ease);
+    }
+    @keyframes paneFade {
+      from { opacity: 0; transform: translateY(5px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Diff pane */
+    .diff-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--term-border);
+    }
+    .diff-mode-group {
+      display: inline-flex;
+      gap: 4px;
+      background: var(--term-surface);
+      padding: 2px;
+      border-radius: 5px;
+      border: 1px solid var(--term-border);
+    }
+    .diff-mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--term-muted);
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      padding: 4px 10px;
+      border-radius: 4px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .diff-mode-btn.active {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+    .diff-meta {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--term-muted);
+    }
+    .diff-list {
+      display: grid;
+      gap: 8px;
+      flex: 1;
+    }
+    .diff-row {
+      padding: 9px 11px;
+      border-radius: 6px;
+      background: var(--term-surface);
+      border: 1px solid var(--term-border);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+    }
+    .diff-row-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+    .diff-key { color: #ECEEF2; font-weight: 600; }
+    .diff-path { color: var(--term-muted); font-size: 0.7rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .diff-vals {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.73rem;
+    }
+    .val-old {
+      padding: 1px 6px;
+      border-radius: 3px;
+      background: rgba(248, 113, 113, 0.12);
+      color: #FCA5A5;
+      text-decoration: line-through;
+    }
+    .val-arrow { color: var(--term-muted); }
+    .val-new {
+      padding: 1px 6px;
+      border-radius: 3px;
+      background: rgba(52, 211, 153, 0.12);
+      color: #6EE7B7;
+    }
+    .win-foot {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--term-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      color: var(--term-muted);
+    }
+
+    /* Console pane */
+    .console-lines {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      line-height: 1.72;
+      flex: 1;
+    }
+    .console-line {
+      display: flex;
+      gap: 8px;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .console-line.shown {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .c-tag-info { color: #60A5FA; flex-shrink: 0; }
+    .c-tag-ok   { color: #34D399; flex-shrink: 0; }
+    .c-tag-ast  { color: #FBBF24; flex-shrink: 0; }
+    .c-msg      { color: #D7DCE6; word-break: break-word; }
+    .c-prompt {
+      margin-top: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--term-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .c-cursor {
+      display: inline-block;
+      width: 7px;
+      height: 13px;
+      background: var(--accent);
+      animation: blinkCursor 1.1s steps(2, start) infinite;
+    }
+    @keyframes blinkCursor {
+      0%, 50% { opacity: 1; }
+      50.01%, 100% { opacity: 0; }
+    }
+    .replay-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: transparent;
+      border: 1px solid var(--term-border);
+      color: var(--term-text);
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      padding: 4px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+    .replay-btn:hover { border-color: #454D61; }
+
+    /* Command Palette pane */
+    .cmd-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--term-surface);
+      border: 1px solid var(--term-border);
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+    .cmd-input-wrap svg { color: var(--term-muted); flex-shrink: 0; }
+    .cmd-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: #ECEEF2;
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      outline: none;
+    }
+    .cmd-input::placeholder { color: var(--term-muted); }
+    .cmd-results {
+      display: grid;
+      gap: 5px;
+      flex: 1;
+      align-content: start;
+    }
+    .cmd-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: var(--term-surface);
+      border: 1px solid transparent;
+      color: var(--term-text);
+      font-size: 0.8rem;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.14s ease, background-color 0.14s ease;
+    }
+    .cmd-item:hover {
+      border-color: var(--accent-border);
+      background: #171B24;
+      text-decoration: none;
+    }
+    .cmd-item-sub {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--term-muted);
+      margin-top: 1px;
+    }
+    .cmd-item-cat {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: #93C5FD;
+      white-space: nowrap;
+    }
+
+    /* Sections */
+    section.block {
+      padding: 72px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+    .section-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--accent);
+      margin-bottom: 8px;
+      letter-spacing: 0.02em;
+    }
+    h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 2.5vw, 2.05rem);
+      font-weight: 650;
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+    }
+    .section-sub {
+      margin: 10px 0 0;
+      color: var(--text-muted);
+      max-width: 62ch;
+      font-size: 0.94rem;
+    }
+
+    /* Asymmetric Bento Grid (Section 2) */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .bento-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.18s ease;
+    }
+    .bento-card:hover { border-color: var(--border-hover); }
+    .bento-span-7 { grid-column: span 7; }
+    .bento-span-5 { grid-column: span 5; }
+    .bento-span-4 { grid-column: span 4; }
+
+    .bento-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .bento-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+    .bento-card h3 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .bento-card p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.89rem;
+      line-height: 1.62;
+    }
+
+    .flow-strip {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .flow-node {
+      padding: 10px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+    }
+    .flow-step {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--accent);
+      margin-bottom: 3px;
+    }
+    .flow-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .flow-note {
+      font-size: 0.74rem;
+      color: var(--text-faint);
+      margin-top: 2px;
+    }
+
+    .mini-diff {
+      margin-top: 18px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      display: grid;
+      gap: 6px;
+    }
+    .mini-diff-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .mini-diff-row span:first-child { color: var(--text-muted); }
+    .mini-diff-change {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .mini-old { color: var(--danger); }
+    .mini-new { color: var(--ok); font-weight: 600; }
+
+    .risk-legend {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.77rem;
+      color: var(--text-muted);
+    }
+    .risk-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .risk-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+    .dot-ok { background: var(--ok); }
+    .dot-warn { background: var(--warn); }
+    .dot-danger { background: var(--danger); }
+
+    .mono-foot {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-faint);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* 8 Pro Hubs Master-Detail Showcase (Section 3) */
+    .hub-layout {
+      display: grid;
+      grid-template-columns: 290px minmax(0, 1fr);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      overflow: hidden;
+    }
+    .hub-rail {
+      border-right: 1px solid var(--border);
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+    }
+    .hub-rail-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      font: inherit;
+      font-size: 0.86rem;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+    .hub-rail-btn:last-child { border-bottom: none; }
+    .hub-rail-btn:hover {
+      background: var(--surface);
+      color: var(--text);
+    }
+    .hub-rail-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+    }
+    .hub-rail-btn.active::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--accent);
+    }
+    .hub-rail-count {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      color: var(--text-faint);
+      flex-shrink: 0;
+    }
+    .hub-rail-btn.active .hub-rail-count { color: var(--accent); }
+
+    .hub-detail {
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 416px;
+    }
+    .hub-detail-inner {
+      animation: paneFade 0.22s var(--ease);
+    }
+    .hub-detail-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .hub-detail-top h3 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 650;
+      letter-spacing: -0.015em;
+    }
+    .hub-detail-badge {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--accent);
+    }
+    .hub-detail-desc {
+      margin: 0 0 22px;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      max-width: 68ch;
+    }
+    .hub-subtabs-label {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      color: var(--text-faint);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 12px;
+    }
+    .hub-subtabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .hub-subtab-item {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: var(--text);
+    }
+    .hub-subtab-num {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-faint);
+      flex-shrink: 0;
+    }
+
+    /* 14 Categories Ledger (Section 4) */
+    .filter-bar {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 3px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    .filter-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font: inherit;
+      font-size: 0.81rem;
+      font-weight: 500;
+      padding: 6px 11px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .filter-btn:hover { color: var(--text); }
+    .filter-btn.active {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .cat-ledger {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .cat-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      transition: border-color 0.16s ease;
+    }
+    .cat-row:hover { border-color: var(--border-hover); }
+    .cat-row-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .cat-name {
+      font-weight: 600;
+      font-size: 0.91rem;
+      color: var(--text);
+    }
+    .cat-count {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    .cat-track {
+      height: 3px;
+      background: var(--surface-2);
+      border-radius: 2px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .cat-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 2px;
+      transition: width 0.5s var(--ease);
+    }
+    .cat-desc {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .profile-strip {
+      margin-top: 18px;
+      padding: 14px 18px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+    .profile-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+    }
+    .profile-item {
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    /* Setup & CLI Split (Section 5) */
+    .setup-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+      gap: 28px;
+      align-items: start;
+    }
+    .steps-list {
+      display: grid;
+      gap: 12px;
+    }
+    .step-card {
+      padding: 16px 18px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      transition: border-color 0.16s ease;
+    }
+    .step-card:hover { border-color: var(--border-hover); }
+    .step-num {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--accent);
+      margin-bottom: 5px;
+    }
+    .step-card h3 {
+      margin: 0 0 6px;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+    .step-card p {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.56;
+    }
+
+    .code-box {
+      background: var(--term-bg);
+      border: 1px solid var(--term-border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      background: var(--term-surface);
+      border-bottom: 1px solid var(--term-border);
+      flex-wrap: wrap;
+    }
+    .code-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .code-tab {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--term-muted);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .code-tab:hover { color: var(--term-text); }
+    .code-tab.active {
+      background: var(--term-bg);
+      color: #FFFFFF;
+      border-color: var(--term-border);
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 29px;
+      padding: 0 10px;
+      border-radius: 5px;
+      border: 1px solid #2D3240;
+      background: var(--term-bg);
+      color: var(--term-text);
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .copy-btn:hover { border-color: var(--accent); color: #FFFFFF; }
+    .copy-btn.copied { border-color: var(--ok); color: var(--ok); }
+
+    .code-panel {
+      display: none;
+      padding: 18px 20px;
+      overflow-x: auto;
+    }
+    .code-panel.active {
+      display: block;
+      animation: paneFade 0.2s var(--ease);
+    }
+    .code-panel pre {
+      margin: 0;
+      font-size: 0.81rem;
+      line-height: 1.72;
+      color: var(--term-text);
+    }
+    .tok-comment { color: #748094; }
+    .tok-cmd     { color: #93C5FD; }
+    .tok-flag    { color: #6EE7B7; }
+    .tok-str     { color: #FCD34D; }
+
+    /* FAQ Split Accordion (Section 6) */
+    .faq-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+      gap: 36px;
+      align-items: start;
+    }
+    .faq-list {
+      border-top: 1px solid var(--border);
+    }
+    details.faq-item {
+      border-bottom: 1px solid var(--border);
+    }
+    details.faq-item summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 17px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-weight: 600;
+      font-size: 0.94rem;
+      color: var(--text);
+      transition: color 0.15s ease;
+    }
+    details.faq-item summary::-webkit-details-marker { display: none; }
+    details.faq-item summary:hover { color: var(--accent); }
+    .faq-chevron {
+      width: 18px;
+      height: 18px;
+      color: var(--text-faint);
+      flex-shrink: 0;
+      transition: transform 0.22s var(--ease), color 0.15s ease;
+    }
+    details.faq-item[open] .faq-chevron {
+      transform: rotate(45deg);
+      color: var(--accent);
+    }
+    .faq-body {
+      padding: 0 4px 18px;
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.89rem;
+      line-height: 1.65;
+    }
+
+    /* About & Disclaimer Section (Section 7) */
+    .about-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+      gap: 28px;
+      align-items: start;
+    }
+    .dev-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .dev-rows {
+      display: grid;
+      gap: 12px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .dev-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.85rem;
+    }
+    .dev-lbl { color: var(--text-faint); }
+    .dev-val { color: var(--text); font-weight: 500; text-align: right; }
+    .dev-val.mono { font-family: var(--font-mono); font-size: 0.79rem; }
+    a.dev-val { color: var(--accent); }
+
+    .about-right {
+      display: grid;
+      gap: 14px;
+    }
+    .dev-notice {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-left: 3px solid var(--warn);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+    }
+    .dev-notice-head {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--warn-title);
+      margin-bottom: 6px;
+    }
+    .dev-notice p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--warn-text);
+      line-height: 1.62;
+    }
+    .disclaimer-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .disclaimer-card h3 {
+      margin: 0 0 10px;
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .disclaimer-card p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.64;
+    }
+    .disclaimer-card p + p { margin-top: 10px; }
+
+    /* Footer */
+    footer {
+      padding: 32px 0 42px;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .footer-specs {
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-faint);
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+    .footer-links a { color: var(--text-muted); }
+    .footer-links a:hover { color: var(--text); text-decoration: none; }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 32px; }
+      .bento-span-7, .bento-span-5, .bento-span-4 { grid-column: span 12; }
+      .hub-layout { grid-template-columns: 1fr; }
+      .hub-rail {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        flex-direction: row;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+        scrollbar-color: var(--border-hover) transparent;
+      }
+      .hub-rail-btn {
+        width: auto;
+        white-space: nowrap;
+        border-bottom: none;
+        border-right: 1px solid var(--border);
+      }
+      .hub-rail-btn.active::before {
+        left: 0; right: 0; top: auto; bottom: 0; width: auto; height: 2px;
+      }
+      .hub-detail { min-height: 0; }
+      .setup-grid, .faq-grid, .about-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 780px) {
+      .container { padding: 0 18px; }
+      .nav-inner { gap: 10px; }
+      .brand { gap: 8px; font-size: 0.9rem; }
+      .hero { padding: 42px 0 40px; }
+      section.block { padding: 52px 0; }
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 58px;
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 14px;
+        padding: 16px 20px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+      }
+      .nav-links.open { display: flex; }
+      .mobile-toggle { display: inline-flex; }
+      .metrics-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+      .metric-item:nth-child(2) { border-right: none; }
+      .flow-strip, .hub-subtabs, .cat-ledger { grid-template-columns: 1fr; }
+      .win-chrome { flex-wrap: wrap; }
+      .diff-toolbar { flex-wrap: wrap; }
+    }
+
+    @media (max-width: 460px) {
+      .brand-ver { display: none; }
+      #themeLabel { display: none; }
+      .icon-btn { padding: 0 8px; }
+    }
+
+    /* Startup Beta Disclaimer Modal */
+    body.modal-open { overflow: hidden; }
+    .beta-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(6, 7, 10, 0.76);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      opacity: 1;
+      transition: opacity 0.2s ease;
+    }
+    html[data-theme="light"] .beta-modal-backdrop {
+      background: rgba(15, 18, 26, 0.52);
+    }
+    .beta-modal-backdrop[hidden] {
+      display: none;
+    }
+    .beta-modal {
+      width: 100%;
+      max-width: 520px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-win);
+      overflow: hidden;
+      animation: paneFade 0.22s var(--ease);
+    }
+    .beta-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 18px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+    }
+    .beta-modal-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+    .beta-modal-body {
+      padding: 18px;
+      display: grid;
+      gap: 14px;
+    }
+    .beta-modal-text {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      line-height: 1.62;
+    }
+    .beta-modal-foot {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      padding: 14px 18px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-subtle);
+      flex-wrap: wrap;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      html.js-motion [data-reveal] {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+      .console-line {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+      .c-cursor { animation: none !important; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="scroll-progress" aria-hidden="true">
+    <div class="scroll-progress-bar" id="scrollProgressBar"></div>
+  </div>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+          </svg>
+        </span>
+        <span>WinLab</span>
+        <span class="brand-ver">v0.1.0-beta</span>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Ana menü">
+        <a href="#mimari" data-i18n="nav.arch">Çalışma mantığı</a>
+        <a href="#merkezler" data-i18n="nav.hubs">8 Pro Merkez</a>
+        <a href="#kategoriler" data-i18n="nav.cats">519+ ayar</a>
+        <a href="#kurulum" data-i18n="nav.setup">Kurulum ve CLI</a>
+        <a href="#sss" data-i18n="nav.faq">SSS</a>
+        <a href="#hakkinda" data-i18n="nav.about">Hakkında</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="icon-btn lang-btn" id="langToggle" aria-label="Switch language / Dil değiştir" title="English / Türkçe">
+          <span class="lang-opt active" id="langOptEn">EN</span>
+          <span class="lang-sep" aria-hidden="true">/</span>
+          <span class="lang-opt" id="langOptTr">TR</span>
+        </button>
+        <button type="button" class="icon-btn" id="themeToggle" aria-pressed="false" title="Tema değiştir">
+          <span id="themeIcon" aria-hidden="true"></span>
+          <span id="themeLabel">Açık</span>
+        </button>
+        <button type="button" class="icon-btn mobile-toggle" id="menuToggle" aria-expanded="false" aria-controls="navLinks" aria-label="Menüyü aç">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7"/>
+            <line x1="4" y1="12" x2="20" y2="12"/>
+            <line x1="4" y1="17" x2="20" y2="17"/>
+          </svg>
+          <span data-i18n="nav.menu">Menü</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="hero-meta" data-reveal style="--stagger:0">
+            <strong>v0.1.0-beta</strong>
+            <span class="hero-meta-sep">/</span>
+            <span data-i18n="hero.metaOs">Windows 10 ve 11</span>
+            <span class="hero-meta-sep">/</span>
+            <span>PowerShell 5.1 + WPF</span>
+          </div>
+
+          <h1 data-reveal style="--stagger:1" data-i18n="hero.h1">Windows ayarlarını görerek değiştir, tek tıkla geri al.</h1>
+
+          <p class="hero-lead" data-reveal style="--stagger:2" data-i18n-html="hero.lead">
+            WinLab, sisteme dokunmadan önce değişecek kayıt defteri değerlerini ve servisleri canlı gösteren bir masaüstü aracıdır. 519+ geri alınabilir ayar, 8 Pro Merkez, ISO Stüdyosu ve harici bağımlılığı olmayan tek dosya <code>WinLab.exe</code> çıktısıyla çalışır.
+          </p>
+
+          <div class="cta-row" data-reveal style="--stagger:3">
+            <a href="#kurulum" class="btn btn-primary">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="4 17 10 11 4 5"/>
+                <line x1="12" y1="19" x2="20" y2="19"/>
+              </svg>
+              <span data-i18n="hero.ctaPrimary">Kurulum ve .exe derleme</span>
+            </a>
+            <a href="#merkezler" class="btn btn-secondary">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1"/>
+                <rect x="14" y="3" width="7" height="7" rx="1"/>
+                <rect x="14" y="14" width="7" height="7" rx="1"/>
+                <rect x="3" y="14" width="7" height="7" rx="1"/>
+              </svg>
+              <span data-i18n="hero.ctaSecondary">8 Pro Merkez</span>
+            </a>
+          </div>
+
+          <div class="metrics-strip" data-reveal style="--stagger:4">
+            <div class="metric-item">
+              <div class="metric-val" data-count="519" data-suffix="+">519+</div>
+              <div class="metric-lbl" data-i18n="hero.m1">Geri alınabilir ayar</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-val" data-count="14" data-suffix="">14</div>
+              <div class="metric-lbl" data-i18n="hero.m2">Yerleşik kategori</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-val" data-count="8" data-suffix="">8</div>
+              <div class="metric-lbl" data-i18n="hero.m3">Pro Merkez</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-val" data-count="63" data-suffix="+">63+</div>
+              <div class="metric-lbl" data-i18n="hero.m4">Uzman sekme</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Live Diff / Console / Command Palette Preview -->
+        <aside class="preview-win" aria-label="Etkileşimli çalışma önizlemesi" data-reveal style="--stagger:2">
+          <div class="win-chrome">
+            <div class="win-title">
+              <span class="win-status-dot" aria-hidden="true"></span>
+              <span>WinLab.exe</span>
+            </div>
+            <div class="win-tabs" role="tablist" aria-label="Önizleme görünümleri">
+              <button type="button" class="win-tab active" role="tab" aria-selected="true" data-win-tab="diff" data-i18n="win.tabDiff">Canlı Diff</button>
+              <button type="button" class="win-tab" role="tab" aria-selected="false" data-win-tab="console" data-i18n="win.tabConsole">Konsol</button>
+              <button type="button" class="win-tab" role="tab" aria-selected="false" data-win-tab="palette">Ctrl+K</button>
+            </div>
+          </div>
+
+          <div class="win-body">
+            <!-- Pane 1: Live Diff -->
+            <div class="win-pane active" id="win-pane-diff" role="tabpanel">
+              <div class="diff-toolbar">
+                <div class="diff-mode-group" role="group" aria-label="Diff modu">
+                  <button type="button" class="diff-mode-btn active" data-diff-mode="apply" data-i18n="win.apply">Uygula</button>
+                  <button type="button" class="diff-mode-btn" data-diff-mode="undo" data-i18n="win.undo">Geri al</button>
+                </div>
+                <span class="diff-meta" id="diffSummary">4 örnek · Dry-Run hazır</span>
+              </div>
+              <div class="diff-list" id="diffList"></div>
+              <div class="win-foot">
+                <span data-i18n="win.diffFootL">Yedek: session-snapshot.json + .reg</span>
+                <span data-i18n="win.diffFootR">Risk: Yeşil (Geri alınabilir)</span>
+              </div>
+            </div>
+
+            <!-- Pane 2: Live PowerShell Console -->
+            <div class="win-pane" id="win-pane-console" role="tabpanel">
+              <div class="console-lines" id="consoleLines" aria-live="polite"></div>
+              <div class="c-prompt">
+                <span>PS C:\WinLab&gt;</span>
+                <span class="c-cursor" aria-hidden="true"></span>
+              </div>
+              <div class="win-foot">
+                <span data-i18n="win.consoleFoot">Kayıt: %LOCALAPPDATA%\WinLab</span>
+                <button type="button" class="replay-btn" id="replayConsole">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="23 4 23 10 17 10"/>
+                    <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                  </svg>
+                  <span data-i18n="win.replay">Tekrar oynat</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Pane 3: Ctrl+K Command Palette -->
+            <div class="win-pane" id="win-pane-palette" role="tabpanel">
+              <div class="cmd-input-wrap">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7"/>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <input type="text" class="cmd-input" id="cmdSearch" placeholder="Ara: iso, drift, telemetry, sürücü, symlink..." aria-label="Komut paletinde ara">
+              </div>
+              <div class="cmd-results" id="cmdResults"></div>
+              <div class="win-foot">
+                <span data-i18n="win.palFootL">519+ ayar ve 8 Pro Merkez dizini</span>
+                <span data-i18n="win.palFootR">Enter ile aç</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ARCHITECTURE & SAFETY (ASYMMETRIC BENTO) -->
+    <section id="mimari" class="block">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <div>
+            <div class="section-eyebrow" data-i18n="arch.eyebrow">Güvenlik ve geri alma</div>
+            <h2 data-i18n="arch.h2">Kara kutu yok, her işlem kayıt altında</h2>
+            <p class="section-sub" data-i18n="arch.sub">
+              Değişiklik uygulanmadan önce mevcut değerler okunur, oturum yedeği alınır ve çalıştırılan komutlar görünür konsoldan geçer.
+            </p>
+          </div>
+        </div>
+
+        <div class="bento-grid">
+          <article class="bento-card bento-span-7" data-reveal style="--stagger:0">
+            <div>
+              <div class="bento-head">
+                <span class="bento-icon" aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9"/>
+                    <polyline points="12 7 12 12 15.5 14"/>
+                  </svg>
+                </span>
+                <h3 data-i18n="arch.c1Title">Zaman Makinesi ve Drift Guard</h3>
+              </div>
+              <p data-i18n-html="arch.c1Desc">
+                Her uygulama oturumundan önce etkilenen tüm ayarların o anki durumu <code>session-snapshot.json</code> dosyasına yazılır; eski bir oturuma tek tıkla dönebilirsiniz. Drift Guard ise Windows Update sonrası sessizce geri açılan telemetri ve servis ayarlarını <code>AppliedHistoryStore</code> kayıtlarıyla karşılaştırıp yakalar.
+              </p>
+            </div>
+            <div class="flow-strip" aria-label="Yedekleme ve kayma koruması akışı">
+              <div class="flow-node">
+                <div class="flow-step" data-i18n="arch.f1Step">01 / YEDEK</div>
+                <div class="flow-title" data-i18n="arch.f1Title">Oturum anlık görüntüsü</div>
+                <div class="flow-note">session-snapshot.json</div>
+              </div>
+              <div class="flow-node">
+                <div class="flow-step" data-i18n="arch.f2Step">02 / TESPİT</div>
+                <div class="flow-title" data-i18n="arch.f2Title">Güncelleme kayması</div>
+                <div class="flow-note" data-i18n="arch.f2Note">Drift Guard taraması</div>
+              </div>
+              <div class="flow-node">
+                <div class="flow-step" data-i18n="arch.f3Step">03 / ONARIM</div>
+                <div class="flow-title" data-i18n="arch.f3Title">Tek tıkla geri yükle</div>
+                <div class="flow-note" data-i18n="arch.f3Note">Apply veya Undo</div>
+              </div>
+            </div>
+          </article>
+
+          <article class="bento-card bento-span-5" data-reveal style="--stagger:1">
+            <div>
+              <div class="bento-head">
+                <span class="bento-icon" aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 3v18"/>
+                    <path d="M5 8h4"/>
+                    <path d="M15 8h4"/>
+                    <path d="M5 16h4"/>
+                    <path d="M15 16h4"/>
+                  </svg>
+                </span>
+                <h3 data-i18n="arch.c2Title">Canlı Diff, Dry-Run ve .reg yedeği</h3>
+              </div>
+              <p data-i18n-html="arch.c2Desc">
+                Uygula demeden önce kayıt defteri ve servislerin mevcut ve yeni değerlerini yan yana görebilir, <code>Dry-Run</code> moduyla sisteme dokunmadan profili sınayabilirsiniz. Otomatik Sistem Geri Yükleme Noktası ve <code>.reg</code> yedeği işlem öncesi alınır.
+              </p>
+            </div>
+            <div class="mini-diff" aria-label="Örnek kayıt defteri farkı">
+              <div class="mini-diff-row">
+                <span>AllowTelemetry</span>
+                <span class="mini-diff-change"><span class="mini-old">3</span> &rarr; <span class="mini-new">0</span></span>
+              </div>
+              <div class="mini-diff-row">
+                <span>DiagTrack</span>
+                <span class="mini-diff-change"><span class="mini-old">Running</span> &rarr; <span class="mini-new">Disabled</span></span>
+              </div>
+            </div>
+          </article>
+
+          <article class="bento-card bento-span-4" data-reveal style="--stagger:0">
+            <div>
+              <div class="bento-head">
+                <span class="bento-icon" aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="16" rx="2"/>
+                    <polyline points="7 10 10 13 7 16"/>
+                    <line x1="12" y1="16" x2="17" y2="16"/>
+                  </svg>
+                </span>
+                <h3 data-i18n="arch.c3Title">Canlı PowerShell konsolu</h3>
+              </div>
+              <p data-i18n-html="arch.c3Desc">
+                Arayüz açıldığında komut penceresi <code>-NoExit</code> bayrağıyla görünür kalır. Registry, servis, zamanlanmış görev ve DISM çıktıları anlık akar; işlem kayıtları <code>%LOCALAPPDATA%\WinLab</code> klasöründe saklanır.
+              </p>
+            </div>
+            <div class="mono-foot">
+              <span data-i18n="arch.c3FootL">-NoExit canlı akış</span>
+              <span data-i18n="arch.c3FootR">-Silent CLI destekli</span>
+            </div>
+          </article>
+
+          <article class="bento-card bento-span-4" data-reveal style="--stagger:1">
+            <div>
+              <div class="bento-head">
+                <span class="bento-icon" aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="7"/>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                  </svg>
+                </span>
+                <h3 data-i18n="arch.c4Title">Ctrl+K paleti ve risk seviyeleri</h3>
+              </div>
+              <p data-i18n="arch.c4Desc">
+                519+ ayar, 8 Pro Merkez ve 63+ sekme arasında klavyeyle anında arama yapılır. Donanım algılama kartı laptop, RAM, NVMe ve GPU yapısına göre eksik ayarları listeler.
+              </p>
+            </div>
+            <div class="risk-legend">
+              <div class="risk-dots">
+                <span class="risk-item"><span class="dot dot-ok"></span><span data-i18n="arch.riskSafe">Güvenli</span></span>
+                <span class="risk-item"><span class="dot dot-warn"></span><span data-i18n="arch.riskMed">Orta</span></span>
+                <span class="risk-item"><span class="dot dot-danger"></span><span data-i18n="arch.riskAdv">İleri</span></span>
+              </div>
+              <span><kbd>Ctrl</kbd> <kbd>K</kbd></span>
+            </div>
+          </article>
+
+          <article class="bento-card bento-span-4" data-reveal style="--stagger:2">
+            <div>
+              <div class="bento-head">
+                <span class="bento-icon" aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2L4 6v6c0 5 3.4 9.3 8 10 4.6-.7 8-5 8-10V6l-8-4z"/>
+                    <polyline points="9 12 11 14 15 10"/>
+                  </svg>
+                </span>
+                <h3 data-i18n="arch.c5Title">Tek dosya .exe ve SHA-256</h3>
+              </div>
+              <p data-i18n-html="arch.c5Desc">
+                <code>ExeOlustur.bat</code>, yerleşik .NET <code>csc.exe</code> ile özel ikonlu ve <code>requireAdministrator</code> manifestli <code>dist\WinLab.exe</code> üretir. Güncelleyici, uzak paketi SHA-256 ve PS 5.1 AST kontrolünden geçirir.
+              </p>
+            </div>
+            <div class="mono-foot">
+              <span data-i18n="arch.c5FootL">UTF-8 BOM · 0 AST hata</span>
+              <span>config\update.json</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 PRO HUBS SHOWCASE (MASTER-DETAIL) -->
+    <section id="merkezler" class="block">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <div>
+            <div class="section-eyebrow" data-i18n="hubs.eyebrow">Uzman araçlar</div>
+            <h2 data-i18n="hubs.h2">8 Pro Merkez, 63+ uzman sekme</h2>
+            <p class="section-sub" data-i18n="hubs.sub">
+              Ayar listesinin yanında ISO hazırlama, sürücü yedekleme, adli ağ denetimi, depolama temizliği ve donanım testleri kendi çalışma pencerelerinde toplanır.
+            </p>
+          </div>
+        </div>
+
+        <div class="hub-layout" data-reveal>
+          <div class="hub-rail" id="hubTabs" role="tablist" aria-label="Pro Merkezler"></div>
+          <div class="hub-detail" id="hubStage" role="tabpanel" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 14 CATEGORIES / 519+ TWEAKS -->
+    <section id="kategoriler" class="block">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <div>
+            <div class="section-eyebrow" data-i18n="cats.eyebrow">Ayar kataloğu</div>
+            <h2 data-i18n="cats.h2">14 kategoride 519+ geri alınabilir ayar</h2>
+            <p class="section-sub" data-i18n="cats.sub">
+              Her yerleşik ayar kendi geri alma tanımıyla gelir. 13 soruluk kurulum sihirbazı veya Özel Ayar Oluşturucu ile kendi kayıt defteri kurallarınızı ekleyebilirsiniz.
+            </p>
+          </div>
+          <div class="filter-bar" id="catFilters" role="group" aria-label="Kategori filtresi">
+            <button type="button" class="filter-btn active" data-group="all" data-i18n="cats.fAll">Tümü (519)</button>
+            <button type="button" class="filter-btn" data-group="privacy" data-i18n="cats.fPrivacy">Gizlilik ve güvenlik</button>
+            <button type="button" class="filter-btn" data-group="perf" data-i18n="cats.fPerf">Oyun ve performans</button>
+            <button type="button" class="filter-btn" data-group="system" data-i18n="cats.fSystem">Sistem ve arayüz</button>
+          </div>
+        </div>
+
+        <div class="cat-ledger" id="catGrid" data-reveal></div>
+
+        <div class="profile-strip" data-reveal>
+          <span data-i18n="cats.profilesNote">7 hazır profil + 13 soruluk Akıllı Kurulum Sihirbazı</span>
+          <div class="profile-list" id="profileList" aria-label="Hazır profiller"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETUP, BUILD & CLI -->
+    <section id="kurulum" class="block">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <div>
+            <div class="section-eyebrow" data-i18n="setup.eyebrow">Kurulum ve otomasyon</div>
+            <h2 data-i18n="setup.h2">Harici bağımlılık olmadan doğrudan çalışır</h2>
+            <p class="section-sub" data-i18n="setup.sub">
+              Python, Node.js veya PowerShell 7 kurmanız gerekmez. Windows 10 ve 11 ile gelen PowerShell 5.1 ve .NET Framework 4.x yeterlidir.
+            </p>
+          </div>
+        </div>
+
+        <div class="setup-grid">
+          <div class="steps-list">
+            <div class="step-card" data-reveal style="--stagger:0">
+              <div class="step-num" data-i18n="setup.s1Num">01 / BAŞLATMA</div>
+              <h3 data-i18n="setup.s1Title">WinLab.bat ile doğrudan aç</h3>
+              <p data-i18n-html="setup.s1Desc">Kaynak dosyalarda değişiklik varsa otomatik derler, yönetici yetkisi ister ve <code>-NoExit</code> canlı işlem konsoluyla WPF arayüzünü başlatır.</p>
+            </div>
+            <div class="step-card" data-reveal style="--stagger:1">
+              <div class="step-num" data-i18n="setup.s2Num">02 / TEK DOSYA .EXE</div>
+              <h3 data-i18n="setup.s2Title">ExeOlustur.bat ile paketle</h3>
+              <p data-i18n-html="setup.s2Desc">Çoklu çözünürlüklü <code>assets\winlab.ico</code> ikonunu üretir ve yerleşik <code>csc.exe</code> ile <code>dist\WinLab.exe</code> çıktısını oluşturur.</p>
+            </div>
+            <div class="step-card" data-reveal style="--stagger:2">
+              <div class="step-num" data-i18n="setup.s3Num">03 / OTOMASYON</div>
+              <h3 data-i18n="setup.s3Title">Sessiz CLI ile profil uygula</h3>
+              <p data-i18n-html="setup.s3Desc"><code>-Profile</code>, <code>-Silent</code>, <code>-DryRun</code> ve <code>-Mode Apply|Undo</code> bayraklarıyla arayüz açmadan kurulum veya geri alma yapabilirsiniz.</p>
+            </div>
+          </div>
+
+          <div class="code-box" data-reveal style="--stagger:1">
+            <div class="code-header">
+              <div class="code-tabs" role="tablist" aria-label="Komut örnekleri">
+                <button type="button" class="code-tab active" role="tab" aria-selected="true" data-code="quick" data-i18n="setup.tQuick">Hızlı başlatma</button>
+                <button type="button" class="code-tab" role="tab" aria-selected="false" data-code="exe" data-i18n="setup.tExe">.exe derleme</button>
+                <button type="button" class="code-tab" role="tab" aria-selected="false" data-code="cli" data-i18n="setup.tCli">Sessiz CLI</button>
+                <button type="button" class="code-tab" role="tab" aria-selected="false" data-code="updater" data-i18n="setup.tUpd">Güncelleyici</button>
+              </div>
+              <button type="button" class="copy-btn" id="activeCopyBtn" aria-label="Aktif kodu kopyala">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2"/>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                <span id="copyBtnLabel">Kopyala</span>
+              </button>
+            </div>
+
+            <div class="code-panel active" id="code-quick" role="tabpanel"><pre id="pre-quick"></pre></div>
+            <div class="code-panel" id="code-exe" role="tabpanel"><pre id="pre-exe"></pre></div>
+            <div class="code-panel" id="code-cli" role="tabpanel"><pre id="pre-cli"></pre></div>
+            <div class="code-panel" id="code-updater" role="tabpanel"><pre id="pre-updater"></pre></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="sss" class="block">
+      <div class="container faq-grid">
+        <div data-reveal>
+          <div class="section-eyebrow" data-i18n="faq.eyebrow">Sık sorulan sorular</div>
+          <h2 data-i18n="faq.h2">Uyumluluk, güvenlik ve geri alma</h2>
+          <p class="section-sub" data-i18n="faq.sub">
+            Uygulamanın nasıl çalıştığı, hangi sistem bileşenlerini kullandığı ve değişikliklerin nasıl geri alındığıyla ilgili kısa yanıtlar.
+          </p>
+        </div>
+
+        <div class="faq-list" data-reveal style="--stagger:1">
+          <details class="faq-item">
+            <summary>
+              <span data-i18n="faq.q1">Yaptığım değişiklikleri gerçekten geri alabilir miyim?</span>
+              <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+            </summary>
+            <p class="faq-body" data-i18n-html="faq.a1">
+              Evet. Yerleşik 519+ ayarın her biri kendi <code>Undo</code> tanımına sahiptir. Uygulama öncesinde otomatik Sistem Geri Yükleme Noktası, <code>.reg</code> yedeği ve Zaman Makinesi oturum kaydı (<code>session-snapshot.json</code>) alınır.
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span data-i18n="faq.q2">Windows Update uyguladığım ayarları bozarsa ne olur?</span>
+              <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+            </summary>
+            <p class="faq-body" data-i18n-html="faq.a2">
+              Drift Guard, daha önce uyguladığınız ayarları <code>AppliedHistoryStore</code> geçmişiyle karşılaştırır. Güncelleme sonrası geri açılan telemetri, servis veya gizlilik girdilerini tek listede gösterir ve tek tıkla yeniden kapatır.
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span data-i18n="faq.q3">PowerShell 7, Python veya harici bir derleyici kurmam gerekiyor mu?</span>
+              <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+            </summary>
+            <p class="faq-body" data-i18n-html="faq.a3">
+              Hayır. WPF arayüzü, ikon üretici (<code>System.Drawing</code>) ve tek dosya <code>.exe</code> derleyici (<code>csc.exe</code>) yalnızca Windows 10 ve 11 ile yerleşik gelen PowerShell 5.1 ve .NET Framework 4.x bileşenlerini kullanır.
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span data-i18n="faq.q4">Canlı işlem konsolu neden arka planda açık kalıyor?</span>
+              <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+            </summary>
+            <p class="faq-body" data-i18n-html="faq.a4">
+              Normal arayüz modunda <code>WinLab.bat</code> ve <code>dist\WinLab.exe</code> kasıtlı olarak <code>-NoExit</code> ile açılır; böylece çalıştırılan her komutun sonucu gizlenmeden görünür. <code>-Silent</code> CLI modunda konsol işlem bitince kendiliğinden kapanır ve çıkış kodunu döndürür.
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span data-i18n="faq.q5">İnternet bağlantısı olmadan çalışır mı?</span>
+              <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+            </summary>
+            <p class="faq-body" data-i18n-html="faq.a5">
+              Evet. Varsayılan <code>config\update.json</code> dosyasında <code>manifestUrl</code> boştur ve uygulama çevrimdışı çalışır. İsterseniz kendi HTTPS manifest adresinizi tanımlayıp SHA-256 ve PS 5.1 AST doğrulamasıyla güncelleme yapabilirsiniz.
+            </p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT & DISCLAIMER -->
+    <section id="hakkinda" class="block">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <div>
+            <div class="section-eyebrow" data-i18n="about.eyebrow">Hakkında ve sorumluluk reddi</div>
+            <h2 data-i18n="about.h2">Geliştirici bilgisi ve kullanım koşulları</h2>
+          </div>
+        </div>
+
+        <div class="about-grid">
+          <div class="dev-card" data-reveal style="--stagger:0">
+            <div class="bento-head" style="margin-bottom:4px;">
+              <span class="bento-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                  <circle cx="12" cy="7" r="4"/>
+                </svg>
+              </span>
+              <h3 data-i18n="about.cardTitle">Proje bilgileri</h3>
+            </div>
+            <div class="dev-rows">
+              <div class="dev-row">
+                <span class="dev-lbl" data-i18n="about.devLbl">Geliştirici</span>
+                <span class="dev-val">Emir Öztürk</span>
+              </div>
+              <div class="dev-row">
+                <span class="dev-lbl">GitHub</span>
+                <a class="dev-val mono" id="aboutGitHubLink" href="https://github.com/emirozturkgithub" target="_blank" rel="noopener noreferrer">github.com/emirozturkgithub</a>
+              </div>
+              <div class="dev-row">
+                <span class="dev-lbl" data-i18n="about.verLbl">Sürüm</span>
+                <span class="dev-val mono">WinLab v0.1.0-beta</span>
+              </div>
+              <div class="dev-row">
+                <span class="dev-lbl" data-i18n="about.envLbl">Çalışma ortamı</span>
+                <span class="dev-val mono">PS 5.1 + WPF</span>
+              </div>
+              <div class="dev-row">
+                <span class="dev-lbl" data-i18n="about.dirLbl">Veri klasörü</span>
+                <span class="dev-val mono">%LOCALAPPDATA%\WinLab</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="about-right" data-reveal style="--stagger:1">
+            <div class="dev-notice" role="note">
+              <div class="dev-notice-head">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                  <line x1="12" y1="9" x2="12" y2="13"/>
+                  <line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+                <span data-i18n="about.warnHead">Uyarı: WinLab henüz aktif geliştirme aşamasındadır.</span>
+              </div>
+              <p data-i18n="about.warnBody">
+                Özellikler, ayar tanımları ve arayüz bölümleri sürümler arasında değişebilir. Değişiklik yapmadan önce Canlı Diff ve Dry-Run araçlarını kullanmanız, beklenmeyen bir durumda ise Geri Al (Undo) veya Zaman Makinesi yedeğine dönmeniz önerilir.
+              </p>
+            </div>
+
+            <div class="disclaimer-card">
+              <h3 data-i18n="about.discHead">Sorumluluk reddi (AS-IS)</h3>
+              <p data-i18n-html="about.discP1">
+                WinLab; Windows kayıt defteri (Registry), sistem servisleri, zamanlanmış görevler, ağ yapılandırması ve sistem dosyaları üzerinde değişiklik yapar. Her uygulama öncesinde Sistem Geri Yükleme Noktası, <code>.reg</code> yedeği ve Zaman Makinesi (<code>session-snapshot.json</code>) kaydı almanız önerilir.
+              </p>
+              <p data-i18n="about.discP2">
+                Bu yazılım "olduğu gibi" (AS-IS) sunulur; açık veya zımni herhangi bir garanti verilmez. Kullanımdan doğabilecek veri kaybı, sistem kararsızlığı veya diğer sonuçların sorumluluğu tamamen kullanıcıya aittir.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="beta-modal-backdrop" id="betaModal" role="dialog" aria-modal="true" aria-labelledby="betaModalTitle">
+    <div class="beta-modal">
+      <div class="beta-modal-head">
+        <div class="beta-modal-brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+            </svg>
+          </span>
+          <span id="betaModalTitle" data-i18n="modal.title">WinLab v0.1.0-beta — Beta notice</span>
+        </div>
+        <button type="button" class="icon-btn lang-btn" id="modalLangToggle" aria-label="Switch language / Dil değiştir">
+          <span class="lang-opt active" id="modalLangEn">EN</span>
+          <span class="lang-sep" aria-hidden="true">/</span>
+          <span class="lang-opt" id="modalLangTr">TR</span>
+        </button>
+      </div>
+      <div class="beta-modal-body">
+        <div class="dev-notice" role="note" style="padding:14px 16px;">
+          <div class="dev-notice-head" style="font-size:0.9rem;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+              <line x1="12" y1="9" x2="12" y2="13"/>
+              <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+            <span data-i18n="modal.warnHead">WinLab is currently under active development.</span>
+          </div>
+          <p data-i18n="modal.warnBody">This is an early beta release (v0.1.0-beta). Features, tweak definitions, and behavior may change between updates.</p>
+        </div>
+        <p class="beta-modal-text" data-i18n="modal.discP1">
+          WinLab modifies the Windows Registry, system services, network configuration, disk storage, and Windows ISO images. Create a system restore point and back up important data before making changes.
+        </p>
+        <p class="beta-modal-text" data-i18n="modal.discP2">
+          Provided as-is under the MIT License without warranty of any kind. The developer is not responsible for data loss or system issues.
+        </p>
+      </div>
+      <div class="beta-modal-foot">
+        <button type="button" class="btn btn-primary" id="betaModalContinue" style="height:36px;padding:0 16px;font-size:0.85rem;" data-i18n="modal.continue">I understand, continue</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <strong>&copy; 2026 Emir Öztürk &middot; WinLab</strong>
+        <div class="footer-specs" data-i18n="footer.specs">Windows 10 / 11 · PowerShell 5.1 + WPF · Harici bağımlılık yok · UTF-8 BOM</div>
+      </div>
+      <nav class="footer-links" aria-label="Alt bağlantılar">
+        <a href="#mimari" data-i18n="nav.arch">Çalışma mantığı</a>
+        <a href="#merkezler" data-i18n="nav.hubs">8 Pro Merkez</a>
+        <a href="#kategoriler" data-i18n="footer.cats">Kategoriler</a>
+        <a href="#kurulum" data-i18n="nav.setup">Kurulum ve CLI</a>
+        <a href="#hakkinda" data-i18n="nav.about">Hakkında</a>
+        <a href="#top" data-i18n="footer.top">Yukarı çık</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var prefersReduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      var currentLang = root.getAttribute('lang') === 'tr' ? 'tr' : 'en';
+
+      // Complete TR / EN Dictionary
+      var i18n = {
+        tr: {
+          pageTitle: 'WinLab v0.1.0-beta — Windows 10 ve 11 sistem aracı',
+          metaDesc: 'WinLab v0.1.0-beta: Windows 10 ve 11 için 519+ geri alınabilir sistem ayarı, 8 Pro Merkez, ISO Stüdyosu, Zaman Makinesi, Drift Guard ve sessiz CLI otomasyonu.',
+          'nav.arch': 'Çalışma mantığı',
+          'nav.hubs': '8 Pro Merkez',
+          'nav.cats': '519+ ayar',
+          'nav.setup': 'Kurulum ve CLI',
+          'nav.faq': 'SSS',
+          'nav.about': 'Hakkında',
+          'nav.menu': 'Menü',
+          themeLight: 'Açık',
+          themeDark: 'Koyu',
+          'hero.metaOs': 'Windows 10 ve 11',
+          'hero.h1': 'Windows ayarlarını görerek değiştir, tek tıkla geri al.',
+          'hero.lead': 'WinLab, sisteme dokunmadan önce değişecek kayıt defteri değerlerini ve servisleri canlı gösteren bir masaüstü aracıdır. 519+ geri alınabilir ayar, 8 Pro Merkez, ISO Stüdyosu ve harici bağımlılığı olmayan tek dosya <code>WinLab.exe</code> çıktısıyla çalışır.',
+          'hero.ctaPrimary': 'Kurulum ve .exe derleme',
+          'hero.ctaSecondary': '8 Pro Merkez',
+          'hero.m1': 'Geri alınabilir ayar',
+          'hero.m2': 'Yerleşik kategori',
+          'hero.m3': 'Pro Merkez',
+          'hero.m4': 'Uzman sekme',
+          'win.tabDiff': 'Canlı Diff',
+          'win.tabConsole': 'Konsol',
+          'win.apply': 'Uygula',
+          'win.undo': 'Geri al',
+          'win.diffSummaryApply': '4 örnek · Dry-Run hazır',
+          'win.diffSummaryUndo': '4 örnek · Geri alma önizleme',
+          'win.diffFootL': 'Yedek: session-snapshot.json + .reg',
+          'win.diffFootR': 'Risk: Yeşil (Geri alınabilir)',
+          'win.consoleFoot': 'Kayıt: %LOCALAPPDATA%\\WinLab',
+          'win.replay': 'Tekrar oynat',
+          'win.palPlaceholder': 'Ara: iso, drift, telemetry, sürücü, symlink...',
+          'win.palEmpty': 'Eşleşen sonuç bulunamadı.',
+          'win.palFootL': '519+ ayar ve 8 Pro Merkez dizini',
+          'win.palFootR': 'Enter ile aç',
+          'arch.eyebrow': 'Güvenlik ve geri alma',
+          'arch.h2': 'Kara kutu yok, her işlem kayıt altında',
+          'arch.sub': 'Değişiklik uygulanmadan önce mevcut değerler okunur, oturum yedeği alınır ve çalıştırılan komutlar görünür konsoldan geçer.',
+          'arch.c1Title': 'Zaman Makinesi ve Drift Guard',
+          'arch.c1Desc': 'Her uygulama oturumundan önce etkilenen tüm ayarların o anki durumu <code>session-snapshot.json</code> dosyasına yazılır; eski bir oturuma tek tıkla dönebilirsiniz. Drift Guard ise Windows Update sonrası sessizce geri açılan telemetri ve servis ayarlarını <code>AppliedHistoryStore</code> kayıtlarıyla karşılaştırıp yakalar.',
+          'arch.f1Step': '01 / YEDEK',
+          'arch.f1Title': 'Oturum anlık görüntüsü',
+          'arch.f2Step': '02 / TESPİT',
+          'arch.f2Title': 'Güncelleme kayması',
+          'arch.f2Note': 'Drift Guard taraması',
+          'arch.f3Step': '03 / ONARIM',
+          'arch.f3Title': 'Tek tıkla geri yükle',
+          'arch.f3Note': 'Apply veya Undo',
+          'arch.c2Title': 'Canlı Diff, Dry-Run ve .reg yedeği',
+          'arch.c2Desc': 'Uygula demeden önce kayıt defteri ve servislerin mevcut ve yeni değerlerini yan yana görebilir, <code>Dry-Run</code> moduyla sisteme dokunmadan profili sınayabilirsiniz. Otomatik Sistem Geri Yükleme Noktası ve <code>.reg</code> yedeği işlem öncesi alınır.',
+          'arch.c3Title': 'Canlı PowerShell konsolu',
+          'arch.c3Desc': 'Arayüz açıldığında komut penceresi <code>-NoExit</code> bayrağıyla görünür kalır. Registry, servis, zamanlanmış görev ve DISM çıktıları anlık akar; işlem kayıtları <code>%LOCALAPPDATA%\\WinLab</code> klasöründe saklanır.',
+          'arch.c3FootL': '-NoExit canlı akış',
+          'arch.c3FootR': '-Silent CLI destekli',
+          'arch.c4Title': 'Ctrl+K paleti ve risk seviyeleri',
+          'arch.c4Desc': '519+ ayar, 8 Pro Merkez ve 63+ sekme arasında klavyeyle anında arama yapılır. Donanım algılama kartı laptop, RAM, NVMe ve GPU yapısına göre eksik ayarları listeler.',
+          'arch.riskSafe': 'Güvenli',
+          'arch.riskMed': 'Orta',
+          'arch.riskAdv': 'İleri',
+          'arch.c5Title': 'Tek dosya .exe ve SHA-256',
+          'arch.c5Desc': '<code>ExeOlustur.bat</code>, yerleşik .NET <code>csc.exe</code> ile özel ikonlu ve <code>requireAdministrator</code> manifestli <code>dist\\WinLab.exe</code> üretir. Güncelleyici, uzak paketi SHA-256 ve PS 5.1 AST kontrolünden geçirir.',
+          'arch.c5FootL': 'UTF-8 BOM · 0 AST hata',
+          'hubs.eyebrow': 'Uzman araçlar',
+          'hubs.h2': '8 Pro Merkez, 63+ uzman sekme',
+          'hubs.sub': 'Ayar listesinin yanında ISO hazırlama, sürücü yedekleme, adli ağ denetimi, depolama temizliği ve donanım testleri kendi çalışma pencerelerinde toplanır.',
+          'hubs.subtabsLabel': 'İçerdiği sekmeler ve araçlar',
+          'cats.eyebrow': 'Ayar kataloğu',
+          'cats.h2': '14 kategoride 519+ geri alınabilir ayar',
+          'cats.sub': 'Her yerleşik ayar kendi geri alma tanımıyla gelir. 13 soruluk kurulum sihirbazı veya Özel Ayar Oluşturucu ile kendi kayıt defteri kurallarınızı ekleyebilirsiniz.',
+          'cats.fAll': 'Tümü (519)',
+          'cats.fPrivacy': 'Gizlilik ve güvenlik',
+          'cats.fPerf': 'Oyun ve performans',
+          'cats.fSystem': 'Sistem ve arayüz',
+          'cats.unit': 'ayar',
+          'cats.profilesNote': '7 hazır profil + 13 soruluk Akıllı Kurulum Sihirbazı',
+          'setup.eyebrow': 'Kurulum ve otomasyon',
+          'setup.h2': 'Harici bağımlılık olmadan doğrudan çalışır',
+          'setup.sub': 'Python, Node.js veya PowerShell 7 kurmanız gerekmez. Windows 10 ve 11 ile gelen PowerShell 5.1 ve .NET Framework 4.x yeterlidir.',
+          'setup.s1Num': '01 / BAŞLATMA',
+          'setup.s1Title': 'WinLab.bat ile doğrudan aç',
+          'setup.s1Desc': 'Kaynak dosyalarda değişiklik varsa otomatik derler, yönetici yetkisi ister ve <code>-NoExit</code> canlı işlem konsoluyla WPF arayüzünü başlatır.',
+          'setup.s2Num': '02 / TEK DOSYA .EXE',
+          'setup.s2Title': 'ExeOlustur.bat ile paketle',
+          'setup.s2Desc': 'Çoklu çözünürlüklü <code>assets\\winlab.ico</code> ikonunu üretir ve yerleşik <code>csc.exe</code> ile <code>dist\\WinLab.exe</code> çıktısını oluşturur.',
+          'setup.s3Num': '03 / OTOMASYON',
+          'setup.s3Title': 'Sessiz CLI ile profil uygula',
+          'setup.s3Desc': '<code>-Profile</code>, <code>-Silent</code>, <code>-DryRun</code> ve <code>-Mode Apply|Undo</code> bayraklarıyla arayüz açmadan kurulum veya geri alma yapabilirsiniz.',
+          'setup.tQuick': 'Hızlı başlatma',
+          'setup.tExe': '.exe derleme',
+          'setup.tCli': 'Sessiz CLI',
+          'setup.tUpd': 'Güncelleyici',
+          'setup.copy': 'Kopyala',
+          'setup.copied': 'Kopyalandı',
+          'faq.eyebrow': 'Sık sorulan sorular',
+          'faq.h2': 'Uyumluluk, güvenlik ve geri alma',
+          'faq.sub': 'Uygulamanın nasıl çalıştığı, hangi sistem bileşenlerini kullandığı ve değişikliklerin nasıl geri alındığıyla ilgili kısa yanıtlar.',
+          'faq.q1': 'Yaptığım değişiklikleri gerçekten geri alabilir miyim?',
+          'faq.a1': 'Evet. Yerleşik 519+ ayarın her biri kendi <code>Undo</code> tanımına sahiptir. Uygulama öncesinde otomatik Sistem Geri Yükleme Noktası, <code>.reg</code> yedeği ve Zaman Makinesi oturum kaydı (<code>session-snapshot.json</code>) alınır.',
+          'faq.q2': 'Windows Update uyguladığım ayarları bozarsa ne olur?',
+          'faq.a2': 'Drift Guard, daha önce uyguladığınız ayarları <code>AppliedHistoryStore</code> geçmişiyle karşılaştırır. Güncelleme sonrası geri açılan telemetri, servis veya gizlilik girdilerini tek listede gösterir ve tek tıkla yeniden kapatır.',
+          'faq.q3': 'PowerShell 7, Python veya harici bir derleyici kurmam gerekiyor mu?',
+          'faq.a3': 'Hayır. WPF arayüzü, ikon üretici (<code>System.Drawing</code>) ve tek dosya <code>.exe</code> derleyici (<code>csc.exe</code>) yalnızca Windows 10 ve 11 ile yerleşik gelen PowerShell 5.1 ve .NET Framework 4.x bileşenlerini kullanır.',
+          'faq.q4': 'Canlı işlem konsolu neden arka planda açık kalıyor?',
+          'faq.a4': 'Normal arayüz modunda <code>WinLab.bat</code> ve <code>dist\\WinLab.exe</code> kasıtlı olarak <code>-NoExit</code> ile açılır; böylece çalıştırılan her komutun sonucu gizlenmeden görünür. <code>-Silent</code> CLI modunda konsol işlem bitince kendiliğinden kapanır ve çıkış kodunu döndürür.',
+          'faq.q5': 'İnternet bağlantısı olmadan çalışır mı?',
+          'faq.a5': 'Evet. Varsayılan <code>config\\update.json</code> dosyasında <code>manifestUrl</code> boştur ve uygulama çevrimdışı çalışır. İsterseniz kendi HTTPS manifest adresinizi tanımlayıp SHA-256 ve PS 5.1 AST doğrulamasıyla güncelleme yapabilirsiniz.',
+          'about.eyebrow': 'Hakkında ve sorumluluk reddi',
+          'about.h2': 'Geliştirici bilgisi ve kullanım koşulları',
+          'about.cardTitle': 'Proje bilgileri',
+          'about.devLbl': 'Geliştirici',
+          'about.verLbl': 'Sürüm',
+          'about.envLbl': 'Çalışma ortamı',
+          'about.dirLbl': 'Veri klasörü',
+          'about.warnHead': 'Uyarı: WinLab henüz aktif geliştirme aşamasındadır.',
+          'about.warnBody': 'Özellikler, ayar tanımları ve arayüz bölümleri sürümler arasında değişebilir. Değişiklik yapmadan önce Canlı Diff ve Dry-Run araçlarını kullanmanız, beklenmeyen bir durumda ise Geri Al (Undo) veya Zaman Makinesi yedeğine dönmeniz önerilir.',
+          'about.discHead': 'Sorumluluk reddi (AS-IS)',
+          'about.discP1': 'WinLab; Windows kayıt defteri (Registry), sistem servisleri, zamanlanmış görevler, ağ yapılandırması ve sistem dosyaları üzerinde değişiklik yapar. Her uygulama öncesinde Sistem Geri Yükleme Noktası, <code>.reg</code> yedeği ve Zaman Makinesi (<code>session-snapshot.json</code>) kaydı almanız önerilir.',
+          'about.discP2': 'Bu yazılım "olduğu gibi" (AS-IS) sunulur; açık veya zımni herhangi bir garanti verilmez. Kullanımdan doğabilecek veri kaybı, sistem kararsızlığı veya diğer sonuçların sorumluluğu tamamen kullanıcıya aittir.',
+          'footer.specs': 'Windows 10 / 11 · PowerShell 5.1 + WPF · Harici bağımlılık yok · UTF-8 BOM',
+          'footer.cats': 'Kategoriler',
+          'footer.top': 'Yukarı çık',
+          'modal.title': 'WinLab v0.1.0-beta — Deneme sürümü uyarısı',
+          'modal.warnHead': 'WinLab henüz aktif geliştirme aşamasındadır.',
+          'modal.warnBody': 'Bu sürüm erken deneme (v0.1.0-beta) aşamasındadır. Özellikler, ayar tanımları ve davranışlar güncellemelerle değişebilir.',
+          'modal.discP1': 'WinLab; Windows Kayıt Defteri, sistem servisleri, ağ yapılandırması, disk depolama ve Windows ISO imajları üzerinde değişiklik yapar. İşlem öncesi sistem geri yükleme noktası oluşturmanız ve önemli verilerinizi yedeklemeniz önerilir.',
+          'modal.discP2': 'Yazılım MIT Lisansı altında "olduğu gibi" (AS-IS) sunulur; herhangi bir garanti verilmez. Veri kaybı veya sistem sorunlarından geliştirici sorumlu değildir.',
+          'modal.continue': 'Anladım, devam et',
+          profiles: ['Önerilen', 'Low', 'Medium', 'High', 'Ultra', 'Oyuncu', 'Gizlilik']
+        },
+        en: {
+          pageTitle: 'WinLab v0.1.0-beta — Reversible Windows 10 and 11 utility',
+          metaDesc: 'WinLab v0.1.0-beta: 519+ reversible Windows 10 and 11 tweaks, 8 Pro Hubs, ISO Studio, Time Machine, Drift Guard, and silent CLI automation.',
+          'nav.arch': 'How it works',
+          'nav.hubs': '8 Pro Hubs',
+          'nav.cats': '519+ tweaks',
+          'nav.setup': 'Setup & CLI',
+          'nav.faq': 'FAQ',
+          'nav.about': 'About',
+          'nav.menu': 'Menu',
+          themeLight: 'Light',
+          themeDark: 'Dark',
+          'hero.metaOs': 'Windows 10 and 11',
+          'hero.h1': 'Inspect Windows changes first, revert them in one click.',
+          'hero.lead': 'WinLab is a desktop utility that shows exact registry and service values before touching your system. It ships with 519+ reversible tweaks, 8 Pro Hubs, ISO Studio, and a zero-dependency single-file <code>WinLab.exe</code> build.',
+          'hero.ctaPrimary': 'Setup & .exe build',
+          'hero.ctaSecondary': '8 Pro Hubs',
+          'hero.m1': 'Reversible tweaks',
+          'hero.m2': 'Built-in categories',
+          'hero.m3': 'Pro Hubs',
+          'hero.m4': 'Dedicated tabs',
+          'win.tabDiff': 'Live Diff',
+          'win.tabConsole': 'Console',
+          'win.apply': 'Apply',
+          'win.undo': 'Undo',
+          'win.diffSummaryApply': '4 samples · Dry-Run ready',
+          'win.diffSummaryUndo': '4 samples · Undo preview',
+          'win.diffFootL': 'Backup: session-snapshot.json + .reg',
+          'win.diffFootR': 'Risk: Green (Reversible)',
+          'win.consoleFoot': 'Logs: %LOCALAPPDATA%\\WinLab',
+          'win.replay': 'Replay',
+          'win.palPlaceholder': 'Search: iso, drift, telemetry, driver, symlink...',
+          'win.palEmpty': 'No matching results.',
+          'win.palFootL': '519+ tweaks and 8 Pro Hubs index',
+          'win.palFootR': 'Enter to jump',
+          'arch.eyebrow': 'Safety and rollback',
+          'arch.h2': 'No black box, every operation is logged',
+          'arch.sub': 'Current values are read before applying changes, a session snapshot is saved, and every command streams in a visible console.',
+          'arch.c1Title': 'Time Machine and Drift Guard',
+          'arch.c1Desc': 'Before each session, the current state of affected settings is written to <code>session-snapshot.json</code> so you can roll back in one click. Drift Guard compares live settings against <code>AppliedHistoryStore</code> to catch telemetry or services re-enabled by Windows Update.',
+          'arch.f1Step': '01 / SNAPSHOT',
+          'arch.f1Title': 'Session state saved',
+          'arch.f2Step': '02 / DETECT',
+          'arch.f2Title': 'Update drift caught',
+          'arch.f2Note': 'Drift Guard scan',
+          'arch.f3Step': '03 / RESTORE',
+          'arch.f3Title': 'One-click fix',
+          'arch.f3Note': 'Apply or Undo',
+          'arch.c2Title': 'Live Diff, Dry-Run, and .reg backup',
+          'arch.c2Desc': 'Compare current and target registry or service values side by side before applying, or test a profile in <code>Dry-Run</code> mode without writing a byte. A System Restore Point and <code>.reg</code> backup are created beforehand.',
+          'arch.c3Title': 'Live PowerShell console',
+          'arch.c3Desc': 'In normal GUI mode, the console stays open with <code>-NoExit</code>. Registry, service, scheduled task, and DISM outputs stream live, while log files persist under <code>%LOCALAPPDATA%\\WinLab</code>.',
+          'arch.c3FootL': '-NoExit live stream',
+          'arch.c3FootR': '-Silent CLI ready',
+          'arch.c4Title': 'Ctrl+K palette and risk levels',
+          'arch.c4Desc': 'Search across 519+ tweaks, 8 Pro Hubs, and 63+ tabs straight from the keyboard. A hardware advisor checks laptop, RAM, NVMe, and GPU specs to surface missing tweaks.',
+          'arch.riskSafe': 'Safe',
+          'arch.riskMed': 'Moderate',
+          'arch.riskAdv': 'Advanced',
+          'arch.c5Title': 'Single-file .exe and SHA-256',
+          'arch.c5Desc': '<code>ExeOlustur.bat</code> uses built-in .NET <code>csc.exe</code> to compile <code>dist\\WinLab.exe</code> with a custom icon and <code>requireAdministrator</code> manifest. The updater validates remote builds with SHA-256 and PS 5.1 AST checks.',
+          'arch.c5FootL': 'UTF-8 BOM · 0 AST errors',
+          'hubs.eyebrow': 'Specialized tools',
+          'hubs.h2': '8 Pro Hubs, 63+ dedicated tabs',
+          'hubs.sub': 'Alongside the tweak catalog, ISO authoring, driver backup, forensic network checks, storage cleanup, and hardware tests live in dedicated workspaces.',
+          'hubs.subtabsLabel': 'Included tabs and tools',
+          'cats.eyebrow': 'Tweak catalog',
+          'cats.h2': '519+ reversible tweaks across 14 categories',
+          'cats.sub': 'Every built-in tweak ships with its own Undo definition. Use the 13-question setup wizard or Custom Tweak Builder to add your own registry rules.',
+          'cats.fAll': 'All (519)',
+          'cats.fPrivacy': 'Privacy & security',
+          'cats.fPerf': 'Gaming & performance',
+          'cats.fSystem': 'System & UI',
+          'cats.unit': 'tweaks',
+          'cats.profilesNote': '7 built-in presets + 13-question Smart Setup Wizard',
+          'setup.eyebrow': 'Setup and automation',
+          'setup.h2': 'Runs directly with zero external dependencies',
+          'setup.sub': 'No Python, Node.js, or PowerShell 7 required. Built-in Windows PowerShell 5.1 and .NET Framework 4.x are enough.',
+          'setup.s1Num': '01 / LAUNCH',
+          'setup.s1Title': 'Start directly with WinLab.bat',
+          'setup.s1Desc': 'Recompiles automatically when source files change, requests elevation, and opens the WPF interface alongside the <code>-NoExit</code> live console.',
+          'setup.s2Num': '02 / SINGLE-FILE .EXE',
+          'setup.s2Title': 'Package via ExeOlustur.bat',
+          'setup.s2Desc': 'Generates the multi-resolution <code>assets\\winlab.ico</code> icon and compiles <code>dist\\WinLab.exe</code> with built-in <code>csc.exe</code>.',
+          'setup.s3Num': '03 / AUTOMATION',
+          'setup.s3Title': 'Apply profiles via silent CLI',
+          'setup.s3Desc': 'Pass <code>-Profile</code>, <code>-Silent</code>, <code>-DryRun</code>, and <code>-Mode Apply|Undo</code> to apply or revert profiles without opening the GUI.',
+          'setup.tQuick': 'Quick start',
+          'setup.tExe': 'Build .exe',
+          'setup.tCli': 'Silent CLI',
+          'setup.tUpd': 'Updater',
+          'setup.copy': 'Copy',
+          'setup.copied': 'Copied',
+          'faq.eyebrow': 'Frequently asked questions',
+          'faq.h2': 'Compatibility, safety, and rollback',
+          'faq.sub': 'Short answers on how WinLab operates, which system components it relies on, and how changes are reverted.',
+          'faq.q1': 'Can I actually revert the changes I apply?',
+          'faq.a1': 'Yes. Every one of the 519+ built-in tweaks includes an explicit <code>Undo</code> action. Before applying, WinLab also creates a System Restore Point, a <code>.reg</code> backup, and a Time Machine snapshot (<code>session-snapshot.json</code>).',
+          'faq.q2': 'What happens if Windows Update resets my tweaks?',
+          'faq.a2': 'Drift Guard compares live system state against your <code>AppliedHistoryStore</code> history. Any telemetry, service, or privacy setting turned back on by an update appears in one list for one-click re-application.',
+          'faq.q3': 'Do I need to install PowerShell 7, Python, or a compiler?',
+          'faq.a3': 'No. The WPF interface, icon builder (<code>System.Drawing</code>), and single-file <code>.exe</code> compiler (<code>csc.exe</code>) rely exclusively on PowerShell 5.1 and .NET Framework 4.x included with Windows 10 and 11.',
+          'faq.q4': 'Why does the PowerShell console stay open in the background?',
+          'faq.a4': 'In normal GUI mode, <code>WinLab.bat</code> and <code>dist\\WinLab.exe</code> launch with <code>-NoExit</code> on purpose so every command output stays visible. In <code>-Silent</code> CLI mode, the process exits automatically and returns a standard exit code.',
+          'faq.q5': 'Does it work offline without an internet connection?',
+          'faq.a5': 'Yes. By default <code>manifestUrl</code> in <code>config\\update.json</code> is empty and WinLab runs completely offline. You can optionally point it to your own HTTPS release manifest verified by SHA-256 and PS 5.1 AST parsing.',
+          'about.eyebrow': 'About and disclaimer',
+          'about.h2': 'Developer information and terms of use',
+          'about.cardTitle': 'Project details',
+          'about.devLbl': 'Developer',
+          'about.verLbl': 'Version',
+          'about.envLbl': 'Runtime',
+          'about.dirLbl': 'Data folder',
+          'about.warnHead': 'Warning: WinLab is currently under active development.',
+          'about.warnBody': 'Features, tweak definitions, and interface sections may change between releases. Preview changes with Live Diff or Dry-Run first, and use Undo or Time Machine snapshots if anything behaves unexpectedly.',
+          'about.discHead': 'Disclaimer (AS-IS)',
+          'about.discP1': 'WinLab modifies Windows Registry keys, system services, scheduled tasks, network settings, and system files. Creating a System Restore Point, <code>.reg</code> backup, and Time Machine snapshot (<code>session-snapshot.json</code>) before applying changes is strongly recommended.',
+          'about.discP2': 'This software is provided "as is" (AS-IS) without warranty of any kind, express or implied. All outcomes resulting from its use, including data loss or system instability, remain the sole responsibility of the user.',
+          'footer.specs': 'Windows 10 / 11 · PowerShell 5.1 + WPF · Zero external dependencies · UTF-8 BOM',
+          'footer.cats': 'Categories',
+          'footer.top': 'Back to top',
+          'modal.title': 'WinLab v0.1.0-beta — Beta notice',
+          'modal.warnHead': 'WinLab is currently under active development.',
+          'modal.warnBody': 'This is an early beta release (v0.1.0-beta). Features, tweak definitions, and behavior may change between updates.',
+          'modal.discP1': 'WinLab modifies the Windows Registry, system services, network configuration, disk storage, and Windows ISO images. Create a system restore point and back up important data before making changes.',
+          'modal.discP2': 'Provided as-is under the MIT License without warranty of any kind. The developer is not responsible for data loss or system issues.',
+          'modal.continue': 'I understand, continue',
+          profiles: ['Recommended', 'Low', 'Medium', 'High', 'Ultra', 'Gaming', 'Privacy']
+        }
+      };
+
+      function t(key) {
+        return (i18n[currentLang] && i18n[currentLang][key]) || i18n.tr[key] || key;
+      }
+
+      // 1. Scroll progress bar
+      var progressBar = document.getElementById('scrollProgressBar');
+      var scrollTicking = false;
+      function updateScrollProgress() {
+        scrollTicking = false;
+        var docH = document.documentElement.scrollHeight - window.innerHeight;
+        var ratio = docH > 0 ? Math.min(1, Math.max(0, window.scrollY / docH)) : 0;
+        progressBar.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
+      }
+      window.addEventListener('scroll', function () {
+        if (!scrollTicking) {
+          scrollTicking = true;
+          requestAnimationFrame(updateScrollProgress);
+        }
+      }, { passive: true });
+      updateScrollProgress();
+
+      // 2. Theme toggle with inline stroke SVG icons
+      var themeBtn = document.getElementById('themeToggle');
+      var themeIcon = document.getElementById('themeIcon');
+      var themeLabel = document.getElementById('themeLabel');
+      var sunSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.05" y2="7.05"/><line x1="16.95" y1="16.95" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="7.05" y2="16.95"/><line x1="16.95" y1="7.05" x2="19.07" y2="4.93"/></svg>';
+      var moonSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>';
+
+      function syncThemeUI() {
+        var isLight = root.getAttribute('data-theme') === 'light';
+        themeBtn.setAttribute('aria-pressed', isLight ? 'true' : 'false');
+        themeIcon.innerHTML = isLight ? moonSvg : sunSvg;
+        themeLabel.textContent = isLight ? t('themeDark') : t('themeLight');
+      }
+
+      themeBtn.addEventListener('click', function () {
+        var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        root.setAttribute('data-theme', next);
+        try { localStorage.setItem('winlab-docs-theme', next); } catch (e) {}
+        syncThemeUI();
+      });
+
+      // 3. Mobile navigation drawer
+      var menuToggle = document.getElementById('menuToggle');
+      var navLinks = document.getElementById('navLinks');
+      menuToggle.addEventListener('click', function () {
+        var open = navLinks.classList.toggle('open');
+        menuToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+      navLinks.addEventListener('click', function (e) {
+        if (e.target.tagName === 'A') {
+          navLinks.classList.remove('open');
+          menuToggle.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      // 4. IntersectionObserver scroll reveal (once per element)
+      var revealEls = document.querySelectorAll('[data-reveal]');
+      if (!prefersReduced && 'IntersectionObserver' in window) {
+        var revealObserver = new IntersectionObserver(function (entries, obs) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              obs.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12, rootMargin: '0px 0px -28px 0px' });
+
+        revealEls.forEach(function (el) { revealObserver.observe(el); });
+      } else {
+        revealEls.forEach(function (el) { el.classList.add('is-visible'); });
+      }
+
+      // 5. One-time count-up animation for metrics
+      var countEls = document.querySelectorAll('[data-count]');
+      function animateCount(el) {
+        if (el.getAttribute('data-counted') === '1') return;
+        el.setAttribute('data-counted', '1');
+        var target = parseInt(el.getAttribute('data-count'), 10);
+        var suffix = el.getAttribute('data-suffix') || '';
+        if (prefersReduced || isNaN(target)) {
+          el.textContent = target + suffix;
+          return;
+        }
+        var duration = 850;
+        var startTime = null;
+        function tick(now) {
+          if (!startTime) startTime = now;
+          var progress = Math.min(1, (now - startTime) / duration);
+          var eased = 1 - Math.pow(1 - progress, 3);
+          el.textContent = Math.round(eased * target) + suffix;
+          if (progress < 1) {
+            requestAnimationFrame(tick);
+          } else {
+            el.textContent = target + suffix;
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+
+      if (!prefersReduced && 'IntersectionObserver' in window) {
+        var countObserver = new IntersectionObserver(function (entries, obs) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              animateCount(entry.target);
+              obs.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.3 });
+        countEls.forEach(function (el) { countObserver.observe(el); });
+      } else {
+        countEls.forEach(animateCount);
+      }
+
+      // 6. Hero interactive window (Diff / Console / Command Palette)
+      var diffData = {
+        tr: [
+          { key: 'AllowTelemetry', path: 'HKLM\\...\\Policies\\DataCollection', applyOld: '3 (Full)', applyNew: '0 (Security)' },
+          { key: 'DiagTrack', path: 'Windows Servisi (Bağlı Kullanıcı Deneyimleri)', applyOld: 'Automatic · Running', applyNew: 'Disabled · Stopped' },
+          { key: 'GameDVR_Enabled', path: 'HKCU\\System\\GameConfigStore', applyOld: '1 (Açık)', applyNew: '0 (Kapalı)' },
+          { key: 'Start_TrackProgs', path: 'HKCU\\...\\Explorer\\Advanced', applyOld: '1 (İzleme açık)', applyNew: '0 (Kapalı)' }
+        ],
+        en: [
+          { key: 'AllowTelemetry', path: 'HKLM\\...\\Policies\\DataCollection', applyOld: '3 (Full)', applyNew: '0 (Security)' },
+          { key: 'DiagTrack', path: 'Windows Service (Connected User Experiences)', applyOld: 'Automatic · Running', applyNew: 'Disabled · Stopped' },
+          { key: 'GameDVR_Enabled', path: 'HKCU\\System\\GameConfigStore', applyOld: '1 (Enabled)', applyNew: '0 (Disabled)' },
+          { key: 'Start_TrackProgs', path: 'HKCU\\...\\Explorer\\Advanced', applyOld: '1 (Tracking on)', applyNew: '0 (Disabled)' }
+        ]
+      };
+
+      var activeDiffMode = 'apply';
+      var diffListEl = document.getElementById('diffList');
+      var diffSummaryEl = document.getElementById('diffSummary');
+      var diffModeBtns = document.querySelectorAll('[data-diff-mode]');
+
+      function renderDiff(mode) {
+        activeDiffMode = mode;
+        var isUndo = mode === 'undo';
+        diffSummaryEl.textContent = isUndo ? t('win.diffSummaryUndo') : t('win.diffSummaryApply');
+        var list = diffData[currentLang] || diffData.tr;
+        var html = '';
+        list.forEach(function (item) {
+          var fromVal = isUndo ? item.applyNew : item.applyOld;
+          var toVal = isUndo ? item.applyOld : item.applyNew;
+          html +=
+            '<div class="diff-row">' +
+              '<div class="diff-row-top">' +
+                '<span class="diff-key">' + item.key + '</span>' +
+                '<span class="diff-path">' + item.path + '</span>' +
+              '</div>' +
+              '<div class="diff-vals">' +
+                '<span class="val-old">' + fromVal + '</span>' +
+                '<span class="val-arrow">&rarr;</span>' +
+                '<span class="val-new">' + toVal + '</span>' +
+              '</div>' +
+            '</div>';
+        });
+        diffListEl.innerHTML = html;
+      }
+
+      diffModeBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var mode = btn.getAttribute('data-diff-mode');
+          diffModeBtns.forEach(function (b) { b.classList.toggle('active', b === btn); });
+          renderDiff(mode);
+        });
+      });
+
+      // Live console line stream
+      var consoleData = {
+        tr: [
+          { cls: 'c-tag-info', tag: '[INFO]', msg: 'WinLab v0.1.0-beta başlatıldı (PowerShell 5.1, Yönetici)' },
+          { cls: 'c-tag-info', tag: '[HW]  ', msg: 'Donanım: Masaüstü · 32 GB RAM · NVMe SSD · Harici GPU' },
+          { cls: 'c-tag-ok',   tag: '[OK]  ', msg: 'Sistem Geri Yükleme Noktası ve .reg yedeği oluşturuldu' },
+          { cls: 'c-tag-ok',   tag: '[OK]  ', msg: 'Zaman Makinesi kaydı yazıldı: session-snapshot.json' },
+          { cls: 'c-tag-ok',   tag: '[OK]  ', msg: '42 ayar uygulandı, 0 hata · Drift Guard geçmişi güncellendi' },
+          { cls: 'c-tag-ast',  tag: '[AST] ', msg: 'PS 5.1 doğrulama: 0 hata · Konsol açık (-NoExit)' }
+        ],
+        en: [
+          { cls: 'c-tag-info', tag: '[INFO]', msg: 'WinLab v0.1.0-beta started (PowerShell 5.1, Administrator)' },
+          { cls: 'c-tag-info', tag: '[HW]  ', msg: 'Hardware: Desktop · 32 GB RAM · NVMe SSD · Discrete GPU' },
+          { cls: 'c-tag-ok',   tag: '[OK]  ', msg: 'System Restore Point and .reg backup created' },
+          { cls: 'c-tag-ok',   tag: '[OK]  ', msg: 'Time Machine snapshot saved: session-snapshot.json' },
+          { cls: 'c-tag-ok',   tag: '[OK]  ', msg: '42 tweaks applied, 0 errors · Drift Guard history updated' },
+          { cls: 'c-tag-ast',  tag: '[AST] ', msg: 'PS 5.1 validation: 0 errors · Console kept open (-NoExit)' }
+        ]
+      };
+      var consoleEl = document.getElementById('consoleLines');
+      var consoleTimers = [];
+
+      function playConsoleStream(immediate) {
+        consoleTimers.forEach(clearTimeout);
+        consoleTimers = [];
+        consoleEl.innerHTML = '';
+        var entries = consoleData[currentLang] || consoleData.tr;
+        entries.forEach(function (entry, idx) {
+          var row = document.createElement('div');
+          row.className = 'console-line' + (prefersReduced || immediate ? ' shown' : '');
+          row.innerHTML = '<span class="' + entry.cls + '">' + entry.tag + '</span><span class="c-msg">' + entry.msg + '</span>';
+          consoleEl.appendChild(row);
+          if (!prefersReduced && !immediate) {
+            var timer = setTimeout(function () { row.classList.add('shown'); }, 120 + idx * 240);
+            consoleTimers.push(timer);
+          }
+        });
+      }
+      document.getElementById('replayConsole').addEventListener('click', function () { playConsoleStream(false); });
+
+      // Command palette interactive search
+      var paletteData = {
+        tr: [
+          { title: 'ISO Stüdyosu', sub: 'DISM imaj temizliği, autounattend.xml ve önyüklenebilir ISO', cat: 'Pro Merkez', target: '#merkezler', hub: 'iso' },
+          { title: 'Kurulum & Sürücü Merkezi', sub: 'Winget toplu kurulum ve pnputil sürücü yedekleme', cat: 'Pro Merkez', target: '#merkezler', hub: 'setup' },
+          { title: 'Drift Guard taraması', sub: 'Windows Update sonrası geri açılan ayarları yakala', cat: 'Güvenlik', target: '#mimari' },
+          { title: 'Zaman Makinesi (Snapshot)', sub: 'session-snapshot.json üzerinden eski oturuma dön', cat: 'Geri Alma', target: '#mimari' },
+          { title: 'DiagTrack ve telemetri kapatma', sub: 'Gizlilik kategorisi · 72 geri alınabilir ayar', cat: 'Kategori', target: '#kategoriler' },
+          { title: 'Symlink Taşıyıcı (C: -> D:)', sub: 'Robocopy ve mklink /J ile klasör taşıma', cat: 'Depolama', target: '#merkezler', hub: 'disk' },
+          { title: 'Oyun Öncesi Turbo & Shader', sub: 'GPU önbellek temizliği, ping ve NIC optimizasyonu', cat: 'Oyuncu', target: '#merkezler', hub: 'gaming' },
+          { title: 'Tek dosya WinLab.exe', sub: 'ExeOlustur.bat ile ikonlu ve UAC manifestli derleme', cat: 'Derleme', target: '#kurulum' },
+          { title: 'Hakkında ve sorumluluk reddi', sub: 'Geliştirici Emir Öztürk, sürüm uyarısı ve AS-IS bilgisi', cat: 'Bilgi', target: '#hakkinda' }
+        ],
+        en: [
+          { title: 'ISO Studio', sub: 'Offline DISM cleanup, autounattend.xml, and bootable ISO', cat: 'Pro Hub', target: '#merkezler', hub: 'iso' },
+          { title: 'Setup & Driver Hub', sub: 'Winget batch install and pnputil driver backup', cat: 'Pro Hub', target: '#merkezler', hub: 'setup' },
+          { title: 'Drift Guard scan', sub: 'Catch tweaks reset by Windows Update', cat: 'Safety', target: '#mimari' },
+          { title: 'Time Machine (Snapshot)', sub: 'Restore previous sessions from session-snapshot.json', cat: 'Rollback', target: '#mimari' },
+          { title: 'Disable DiagTrack & telemetry', sub: 'Privacy category · 72 reversible tweaks', cat: 'Category', target: '#kategoriler' },
+          { title: 'Symlink Mover (C: -> D:)', sub: 'Move folders safely with Robocopy and mklink /J', cat: 'Storage', target: '#merkezler', hub: 'disk' },
+          { title: 'Pre-Game Turbo & Shader', sub: 'GPU shader cache cleanup, ping, and NIC tuning', cat: 'Gaming', target: '#merkezler', hub: 'gaming' },
+          { title: 'Single-file WinLab.exe', sub: 'Build icon + UAC manifest binary via ExeOlustur.bat', cat: 'Build', target: '#kurulum' },
+          { title: 'About and disclaimer', sub: 'Developer Emir Öztürk, active dev notice, and AS-IS terms', cat: 'Info', target: '#hakkinda' }
+        ]
+      };
+      var cmdSearchEl = document.getElementById('cmdSearch');
+      var cmdResultsEl = document.getElementById('cmdResults');
+
+      function normalizeSearch(str) {
+        return (str || '')
+          .replace(/[İIı]/g, 'i')
+          .toLowerCase()
+          .replace(/ğ/g, 'g')
+          .replace(/ü/g, 'u')
+          .replace(/ş/g, 's')
+          .replace(/ö/g, 'o')
+          .replace(/ç/g, 'c');
+      }
+
+      function renderPalette(query) {
+        var q = normalizeSearch((query || '').trim());
+        var items = paletteData[currentLang] || paletteData.tr;
+        var matches = items.filter(function (it) {
+          if (!q) return true;
+          return normalizeSearch(it.title + ' ' + it.sub + ' ' + it.cat).indexOf(q) !== -1;
+        }).slice(0, 5);
+
+        cmdResultsEl.innerHTML = '';
+        if (!matches.length) {
+          cmdResultsEl.innerHTML = '<div class="cmd-item" style="cursor:default;opacity:0.7;"><span>' + t('win.palEmpty') + '</span></div>';
+          return;
+        }
+        matches.forEach(function (it) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cmd-item';
+          btn.innerHTML =
+            '<span><strong>' + it.title + '</strong><span class="cmd-item-sub">' + it.sub + '</span></span>' +
+            '<span class="cmd-item-cat">' + it.cat + '</span>';
+          btn.addEventListener('click', function () {
+            if (it.hub) renderHub(it.hub);
+            var targetEl = document.querySelector(it.target);
+            if (targetEl) targetEl.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth' });
+          });
+          cmdResultsEl.appendChild(btn);
+        });
+      }
+      cmdSearchEl.addEventListener('input', function () { renderPalette(cmdSearchEl.value); });
+
+      // Hero window tab switcher
+      var winTabs = document.querySelectorAll('[data-win-tab]');
+      var consolePlayedOnce = false;
+      winTabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          var key = tab.getAttribute('data-win-tab');
+          winTabs.forEach(function (tabEl) {
+            var act = tabEl === tab;
+            tabEl.classList.toggle('active', act);
+            tabEl.setAttribute('aria-selected', act ? 'true' : 'false');
+          });
+          document.querySelectorAll('.win-pane').forEach(function (pane) {
+            pane.classList.toggle('active', pane.id === 'win-pane-' + key);
+          });
+          if (key === 'console' && !consolePlayedOnce) {
+            consolePlayedOnce = true;
+            playConsoleStream(false);
+          }
+          if (key === 'palette') {
+            cmdSearchEl.focus();
+          }
+        });
+      });
+
+      // 7. 8 Pro Hubs data (TR & EN)
+      var hubsData = {
+        tr: [
+          {
+            id: 'iso', title: 'ISO Stüdyosu', count: '4 sekme',
+            desc: 'Resmi Windows 10 ve 11 ISO dosyalarının SHA-256 doğrulamasını yapar, çevrimdışı DISM ile WIM/ESD içindeki gereksiz paketleri temizler, katılımsız autounattend.xml üretir ve sürücü gömerek önyüklenebilir özel ISO derler.',
+            tabs: ['Resmi ISO ve sürüm doğrulama', 'İmaj temizliği (DISM)', 'autounattend.xml ve OOBE', 'Sürücü ve araç gömme']
+          },
+          {
+            id: 'setup', title: 'Kurulum & Sürücü Merkezi', count: '5 sekme',
+            desc: 'Format sonrası uygulamaları Winget ile toplu kurar veya günceller, pnputil üzerinden tüm sürücüleri tek tıkla yedekler ve geri yükler, VC++/DirectX/.NET çalışma zamanlarını denetler ve Windows Update sürücü değişimlerini sınırlar.',
+            tabs: ['Winget toplu uygulama', 'Sürücü yedek ve geri yükle', 'Runtime ve DLL denetleyici', 'WU sürücü kilidi ve erteleme', 'Bağımsız autounattend.xml']
+          },
+          {
+            id: 'diag', title: 'Sistem Teşhis, Ölçüm & Sağlık', count: '13 sekme',
+            desc: 'Donanım, RAM XMP/EXPO, monitör tazeleme hızı, açılış süresi, SSD S.M.A.R.T., pil döngü sağlığı, BSOD minidump kayıtları, uyku ve RAM sızıntıları ile VBS/HVCI durumunu ölçer; HTML sağlık raporu üretir.',
+            tabs: ['Donanım ve oyun profili', 'Monitör Hz ve açılış süresi', 'SSD S.M.A.R.T.', 'Pil sağlığı', 'BSOD ve minidump', 'Bloat Snapshot', 'Performans karnesi', 'Türkçe olay çevirmeni', 'HTML sağlık raporu', 'Uyku sızıntısı', 'RAM sızıntısı', 'VBS / HVCI ve önyükleme', 'Hayalet aygıt temizliği']
+          },
+          {
+            id: 'sec', title: 'Gizlilik, Adli Denetim & Ağ', count: '14 sekme',
+            desc: 'Canlı gizlilik skoru (0-100), kamera ve mikrofon izin geçmişi, imzasız .exe ve SHA-256 kontrolü, canlı güvenlik duvarı, DoH DNS, Hosts kalkanı, USB ve RDP 4625 günlükleri, kalıcılık taraması ve MTR/Bufferbloat ağ testleri sunar.',
+            tabs: ['Canlı gizlilik skoru', 'Uygulama izin geçmişi', 'İmzasız .exe ve SHA-256', 'Canlı ağ ve güvenlik duvarı', 'DoH DNS ve Wi-Fi', 'Ağ profilleri (Oyun/Ev/Kafe)', 'Hosts kalkanı', 'Tarayıcı merkezi', 'USB geçmişi (USBSTOR)', 'Giriş ve RDP (4625)', 'Derin kalıcılık (WMI/IFEO)', 'Açık port ve SMB', 'Wi-Fi kanal ve bant', 'MTR, Bufferbloat ve sızıntı']
+          },
+          {
+            id: 'disk', title: 'Süper Depolama & Temizlik', count: '9 sekme',
+            desc: 'GPU shader, Steam, Discord, Adobe, VS Code önbellekleri ve WinSxS temizliği yapar; SHA-256 kopya dosya tarar, C: diskinden D: diskine symlink ile klasör taşır, dosya kilidi bulur ve WSL2/Docker .vhdx disklerini sıkıştırır.',
+            tabs: ['Önbellek, GPU ve WinSxS', 'Kopya dosya tarama (SHA-256)', 'Ölü kısayol, PATH ve VSS', 'Sanal bellek ve dump', 'Artık program ve oyun kalıntısı', 'Symlink taşıyıcı (C: -> D:)', 'Dosya kilidi bulucu', 'WSL2 ve Docker .vhdx', 'Pano, ikon ve önizleme']
+          },
+          {
+            id: 'repair', title: 'Kurtarma, Ses & Masaüstü', count: '10 sekme',
+            desc: 'Explorer, Store, ses, ağ ve DISM/SFC onarımlarını tek tıkla başlatır; sağ tık menüsü, ses ducking, Bluetooth pil durumu, 15 sn geri dönüşlü monitör Hz/HDR, masaüstü JSON düzen yedeği ve OEM/BitLocker anahtar yedeği sağlar.',
+            tabs: ['Hızlı onarım ve UEFI', 'Görünüm stüdyosu', 'Sağ tık yöneticisi', 'Ses ve mikrofon stüdyosu', 'Bluetooth ve kablosuz', 'Monitör Hz ve HDR', 'Masaüstü düzen yedeği', 'Pencere üstte ve saydamlık', 'Lisans ve BitLocker yedeği', 'Gizli araçlar (God Mode)']
+          },
+          {
+            id: 'gaming', title: 'Oyuncu Stüdyosu & Donanım Lab', count: '8 sekme',
+            desc: 'DirectX, VC++, .NET ve PhysX bileşenlerini kurar; oyun öncesi turbo ve GPU shader sıfırlama, sunucu ping/jitter testi, .exe FSO/DPI ve Defender istisnaları, fare Hz ve ölü piksel testlerini içerir.',
+            tabs: ['Redist ve oyun platformları', 'Oyun öncesi turbo ve shader', 'Ping, jitter ve NIC', '.exe FSO/DPI ve Defender', 'Giriş, USB ve Save ZIP', 'CPU güç ve sıcaklık', 'Mouse Hz ve çift tık', 'Ölü piksel ve IPS glow']
+          },
+          {
+            id: 'sys', title: 'Sistem Yöneticileri', count: '8 araç',
+            desc: 'Ana pencereden doğrudan açılan 13 soruluk Akıllı Kurulum Sihirbazı ve canlı sistem yöneticileriyle UWP paketlerini, başlangıç öğelerini, servisleri, görevleri ve Windows Update politikalarını yönetir.',
+            tabs: ['Akıllı Kurulum Sihirbazı (13 soru)', 'AppX silici (UWP/Mağaza)', 'Başlangıç yöneticisi', 'Canlı servis yöneticisi', 'Zamanlanmış görevler', 'Anlık RAM boşaltıcı', 'Windows Update yöneticisi', 'DISM bileşen silici']
+          }
+        ],
+        en: [
+          {
+            id: 'iso', title: 'ISO Studio', count: '4 tabs',
+            desc: 'Verifies official Windows 10 and 11 ISO files by SHA-256, strips unwanted WIM/ESD packages offline via DISM, builds unattended autounattend.xml files, and injects drivers into a bootable ISO.',
+            tabs: ['Official ISO & edition check', 'Offline image cleanup (DISM)', 'autounattend.xml & OOBE', 'Driver & tool injection']
+          },
+          {
+            id: 'setup', title: 'Setup & Driver Hub', count: '5 tabs',
+            desc: 'Batch-installs or updates post-format apps via Winget, backs up and restores all drivers through pnputil, checks VC++/DirectX/.NET runtimes, and locks Windows Update driver overrides.',
+            tabs: ['Winget batch apps', 'Driver backup & restore', 'Runtime & DLL checker', 'WU driver lock & deferral', 'Standalone autounattend.xml']
+          },
+          {
+            id: 'diag', title: 'Diagnostics, Metrics & Health', count: '13 tabs',
+            desc: 'Measures hardware, RAM XMP/EXPO, monitor Hz, boot time, SSD S.M.A.R.T., battery wear, BSOD minidumps, sleep and RAM leaks, and VBS/HVCI state, with a standalone HTML health report export.',
+            tabs: ['Hardware & gaming profile', 'Monitor Hz & boot time', 'SSD S.M.A.R.T.', 'Battery health', 'BSOD & minidump', 'Bloat Snapshot', 'Performance scorecard', 'Event log translator', 'HTML health report', 'Sleep drain analysis', 'RAM leak tracker', 'VBS / HVCI & boot', 'Ghost device cleanup']
+          },
+          {
+            id: 'sec', title: 'Privacy, Forensics & Network', count: '14 tabs',
+            desc: 'Provides a live privacy score (0-100), camera/mic permission history, unsigned .exe and SHA-256 inspection, live firewall blocking, DoH DNS, hosts shield, USB/RDP 4625 logs, persistence checks, and MTR/Bufferbloat tests.',
+            tabs: ['Live privacy score', 'App permission history', 'Unsigned .exe & SHA-256', 'Live network & firewall', 'DoH DNS & Wi-Fi', 'Network profiles (Game/Home/Cafe)', 'Hosts shield', 'Browser privacy hub', 'USB history (USBSTOR)', 'Logon & RDP (4625)', 'Deep persistence (WMI/IFEO)', 'Open ports & SMB', 'Wi-Fi channel & band', 'MTR, Bufferbloat & leak test']
+          },
+          {
+            id: 'disk', title: 'Super Storage & Cleanup', count: '9 tabs',
+            desc: 'Cleans GPU shader, Steam, Discord, Adobe, VS Code, and WinSxS caches; detects SHA-256 duplicate files, moves folders C: to D: via symlink junctions, unlocks busy files, and compacts WSL2/Docker .vhdx disks.',
+            tabs: ['Cache, GPU & WinSxS', 'Duplicate finder (SHA-256)', 'Dead shortcuts, PATH & VSS', 'Pagefile & crash dumps', 'App & game leftover hunter', 'Symlink mover (C: -> D:)', 'File lock finder', 'WSL2 & Docker .vhdx', 'Clipboard, icon & thumbcache']
+          },
+          {
+            id: 'repair', title: 'Repair, Audio & Desktop', count: '10 tabs',
+            desc: 'Runs one-click Explorer, Store, audio, network, and DISM/SFC fixes; manages context menus, audio ducking, Bluetooth battery levels, 15s-revert monitor Hz/HDR, JSON desktop layout backups, and OEM/BitLocker key export.',
+            tabs: ['Quick fixes & UEFI', 'Appearance studio', 'Context menu manager', 'Audio & mic studio', 'Bluetooth & wireless', 'Monitor Hz & HDR', 'Desktop layout backup', 'Always-on-top & opacity', 'License & BitLocker backup', 'Hidden tools (God Mode)']
+          },
+          {
+            id: 'gaming', title: 'Gaming Studio & Hardware Lab', count: '8 tabs',
+            desc: 'Installs DirectX, VC++, .NET, and PhysX runtimes; includes pre-game turbo and GPU shader reset, server ping/jitter testing, .exe FSO/DPI and Defender exclusions, mouse polling rate, and dead pixel tests.',
+            tabs: ['Redists & game platforms', 'Pre-game turbo & shader', 'Ping, jitter & NIC', '.exe FSO/DPI & Defender', 'Input, USB & Save ZIP', 'CPU power & thermals', 'Mouse Hz & double-click', 'Dead pixel & IPS glow']
+          },
+          {
+            id: 'sys', title: 'System Managers', count: '8 tools',
+            desc: 'Direct-access managers from the main window plus the 13-question Smart Setup Wizard to control UWP packages, startup items, live services, scheduled tasks, standby RAM, and Windows Update policies.',
+            tabs: ['Smart Setup Wizard (13 Qs)', 'AppX remover (UWP/Store)', 'Startup manager', 'Live service manager', 'Scheduled tasks', 'Standby RAM cleaner', 'Windows Update manager', 'DISM feature remover']
+          }
+        ]
+      };
+
+      var activeHubId = 'iso';
+      var hubTabsEl = document.getElementById('hubTabs');
+      var hubStageEl = document.getElementById('hubStage');
+
+      function buildHubRail() {
+        var hubs = hubsData[currentLang] || hubsData.tr;
+        hubTabsEl.innerHTML = '';
+        hubs.forEach(function (h) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'hub-rail-btn' + (h.id === activeHubId ? ' active' : '');
+          b.setAttribute('role', 'tab');
+          b.setAttribute('data-hub', h.id);
+          b.setAttribute('aria-selected', h.id === activeHubId ? 'true' : 'false');
+          b.innerHTML = '<span>' + h.title + '</span><span class="hub-rail-count">' + h.count + '</span>';
+          b.addEventListener('click', function () { renderHub(h.id); });
+          hubTabsEl.appendChild(b);
+        });
+      }
+
+      function renderHub(id) {
+        activeHubId = id;
+        var hubs = hubsData[currentLang] || hubsData.tr;
+        var h = hubs[0];
+        for (var i = 0; i < hubs.length; i++) {
+          if (hubs[i].id === id) { h = hubs[i]; break; }
+        }
+        var railBtns = hubTabsEl.querySelectorAll('.hub-rail-btn');
+        for (var j = 0; j < railBtns.length; j++) {
+          var isAct = railBtns[j].getAttribute('data-hub') === h.id;
+          railBtns[j].classList.toggle('active', isAct);
+          railBtns[j].setAttribute('aria-selected', isAct ? 'true' : 'false');
+        }
+        var itemsHtml = '';
+        for (var k = 0; k < h.tabs.length; k++) {
+          var num = k + 1 < 10 ? '0' + (k + 1) : String(k + 1);
+          itemsHtml +=
+            '<div class="hub-subtab-item">' +
+              '<span class="hub-subtab-num">' + num + '</span>' +
+              '<span>' + h.tabs[k] + '</span>' +
+            '</div>';
+        }
+        hubStageEl.innerHTML =
+          '<div class="hub-detail-inner">' +
+            '<div class="hub-detail-top">' +
+              '<h3>' + h.title + '</h3>' +
+              '<span class="hub-detail-badge">' + h.count + '</span>' +
+            '</div>' +
+            '<p class="hub-detail-desc">' + h.desc + '</p>' +
+            '<div class="hub-subtabs-label">' + t('hubs.subtabsLabel') + '</div>' +
+            '<div class="hub-subtabs">' + itemsHtml + '</div>' +
+          '</div>';
+      }
+
+      // 8. 14 Categories ledger (exact 519 count breakdown, TR & EN)
+      var categoriesData = {
+        tr: [
+          { name: 'Gizlilik',          count: 72, group: 'privacy', desc: 'Telemetri, reklam kimliği, Copilot/Recall, etkinlik geçmişi ve izleme engelleri.' },
+          { name: 'Arayüz',            count: 67, group: 'system',  desc: 'Görev çubuğu, klasik sağ tık menüsü, Dosya Gezgini ve animasyon sadeleştirmeleri.' },
+          { name: 'Servisler',         count: 62, group: 'system',  desc: 'Gereksiz arka plan Windows servislerinin güvenli biçimde Manuel veya Devre Dışı ayarı.' },
+          { name: 'Uygulamalar',       count: 53, group: 'system',  desc: 'Önceden yüklü UWP paketleri, Widgets, Teams, OneDrive ve mağaza öneri temizliği.' },
+          { name: 'GPU',               count: 33, group: 'perf',    desc: 'HAGS, MPO, NVIDIA/AMD/Intel sürücü ayarları, shader ve gecikme düzenlemeleri.' },
+          { name: 'Sistem & Güvenlik', count: 31, group: 'privacy', desc: 'UAC, SMBv1, PowerShell günlükleme, çekirdek ve politika sertleştirmeleri.' },
+          { name: 'Ağ & Güncelleme',   count: 30, group: 'privacy', desc: 'TCP/NIC gecikme azaltma, Delivery Optimization, ölçülü bağlantı ve WU denetimi.' },
+          { name: 'Performans',        count: 29, group: 'perf',    desc: 'Zamanlayıcı, bellek yönetimi, arka plan uygulama kısma ve tepki süresi ayarları.' },
+          { name: 'Tarayıcılar',       count: 28, group: 'privacy', desc: 'Edge, Chrome, Brave ve Firefox telemetri, arka plan çalışma ve politika ayarları.' },
+          { name: 'Oyun & Ses',        count: 26, group: 'perf',    desc: 'Game DVR, Game Mode, MMCSS, ses gecikmesi ve giriş önceliği düzenlemeleri.' },
+          { name: 'Disk & Bellek',     count: 26, group: 'perf',    desc: 'NTFS son erişim damgası, SysMain, indeksleme, hazırda bekletme ve SSD koruması.' },
+          { name: 'Görevler',          count: 23, group: 'system',  desc: 'Telemetri, CEIP ve gereksiz zamanlanmış görevlerin devre dışı bırakılması.' },
+          { name: 'Güç & İşlemci',     count: 23, group: 'perf',    desc: 'Nihai Performans planı, çekirdek park etme, CPU boost ve dizüstü pil koruması.' },
+          { name: 'Bakım',             count: 16, group: 'system',  desc: 'Otomatik bakım, hata raporlama (WER), önbellek ve disk temizlik politikaları.' }
+        ],
+        en: [
+          { name: 'Privacy',           count: 72, group: 'privacy', desc: 'Telemetry, advertising ID, Copilot/Recall, activity history, and tracking controls.' },
+          { name: 'Interface',         count: 67, group: 'system',  desc: 'Taskbar, classic context menu, File Explorer tweaks, and visual simplification.' },
+          { name: 'Services',          count: 62, group: 'system',  desc: 'Safely sets non-essential background Windows services to Manual or Disabled.' },
+          { name: 'Apps',              count: 53, group: 'system',  desc: 'Preinstalled UWP bloatware, Widgets, Teams, OneDrive, and Store suggestions.' },
+          { name: 'GPU',               count: 33, group: 'perf',    desc: 'HAGS, MPO, NVIDIA/AMD/Intel driver settings, shader cache, and latency tweaks.' },
+          { name: 'System & Security', count: 31, group: 'privacy', desc: 'UAC, SMBv1, PowerShell logging, kernel hardening, and security policies.' },
+          { name: 'Network & Update',  count: 30, group: 'privacy', desc: 'TCP/NIC latency tuning, Delivery Optimization, metered connections, and WU policy.' },
+          { name: 'Performance',       count: 29, group: 'perf',    desc: 'Scheduler tuning, memory management, background app throttling, and responsiveness.' },
+          { name: 'Browsers',          count: 28, group: 'privacy', desc: 'Edge, Chrome, Brave, and Firefox telemetry, background boost, and policy cleanup.' },
+          { name: 'Gaming & Audio',    count: 26, group: 'perf',    desc: 'Game DVR, Game Mode, MMCSS, audio latency, and input priority adjustments.' },
+          { name: 'Disk & Memory',     count: 26, group: 'perf',    desc: 'NTFS last-access timestamps, SysMain, indexing, hibernation, and SSD longevity.' },
+          { name: 'Scheduled Tasks',   count: 23, group: 'system',  desc: 'Disables telemetry, CEIP, and unnecessary Windows scheduled tasks.' },
+          { name: 'Power & CPU',       count: 23, group: 'perf',    desc: 'Ultimate Performance plan, core parking, CPU boost mode, and laptop battery care.' },
+          { name: 'Maintenance',       count: 16, group: 'system',  desc: 'Automatic maintenance, Windows Error Reporting (WER), cache, and cleanup policies.' }
+        ]
+      };
+
+      var activeCatGroup = 'all';
+      var catGrid = document.getElementById('catGrid');
+      var catFilters = document.getElementById('catFilters');
+      var profileListEl = document.getElementById('profileList');
+
+      function renderCats(group) {
+        activeCatGroup = group;
+        var list = categoriesData[currentLang] || categoriesData.tr;
+        var unit = t('cats.unit');
+        catGrid.innerHTML = '';
+        var maxCount = 72;
+        list.forEach(function (c) {
+          if (group !== 'all' && c.group !== group) return;
+          var pct = Math.max(14, Math.round((c.count / maxCount) * 100));
+          var row = document.createElement('div');
+          row.className = 'cat-row';
+          row.innerHTML =
+            '<div class="cat-row-head">' +
+              '<span class="cat-name">' + c.name + '</span>' +
+              '<span class="cat-count">' + c.count + ' ' + unit + '</span>' +
+            '</div>' +
+            '<div class="cat-track"><div class="cat-fill" style="width:' + pct + '%"></div></div>' +
+            '<p class="cat-desc">' + c.desc + '</p>';
+          catGrid.appendChild(row);
+        });
+      }
+
+      function renderProfiles() {
+        var items = (i18n[currentLang] && i18n[currentLang].profiles) || i18n.tr.profiles;
+        profileListEl.innerHTML = items.map(function (p) {
+          return '<span class="profile-item">' + p + '</span>';
+        }).join('');
+      }
+
+      catFilters.addEventListener('click', function (e) {
+        if (!e.target.matches('button[data-group]')) return;
+        var grp = e.target.getAttribute('data-group');
+        catFilters.querySelectorAll('button').forEach(function (b) {
+          b.classList.toggle('active', b === e.target);
+        });
+        renderCats(grp);
+      });
+
+      // 9. Code panels (localized comments) & instant copy feedback
+      var codeSnippets = {
+        tr: {
+          quick:
+            '<span class="tok-comment"># 1. Doğrudan başlatma (değişiklik varsa derler, UAC + canlı konsol açar)</span>\n' +
+            '<span class="tok-cmd">.\\WinLab.bat</span>\n\n' +
+            '<span class="tok-comment"># 2. Sadece tek-dosya PowerShell betiğini derle ve AST kontrolü yap</span>\n' +
+            '<span class="tok-cmd">powershell.exe</span> <span class="tok-flag">-NoProfile -ExecutionPolicy Bypass -File</span> <span class="tok-str">.\\Compile.ps1</span>\n\n' +
+            '<span class="tok-comment"># 3. Derle ve hemen başlat</span>\n' +
+            '<span class="tok-cmd">powershell.exe</span> <span class="tok-flag">-NoProfile -ExecutionPolicy Bypass -File</span> <span class="tok-str">.\\Compile.ps1</span> <span class="tok-flag">-Run</span>',
+          exe:
+            '<span class="tok-comment"># Çoklu çözünürlüklü .ico (16/32/48/256) + UAC manifest ile dist\\WinLab.exe üretir</span>\n' +
+            '<span class="tok-cmd">.\\ExeOlustur.bat</span>\n\n' +
+            '<span class="tok-comment"># Otomasyon ve CI için beklemeden (pause olmadan) derle</span>\n' +
+            '<span class="tok-cmd">.\\ExeOlustur.bat</span> <span class="tok-flag">/nopause</span>\n\n' +
+            '<span class="tok-comment"># Uygulama ikonunu tek başına yeniden üret</span>\n' +
+            '<span class="tok-cmd">powershell.exe</span> <span class="tok-flag">-NoProfile -ExecutionPolicy Bypass -File</span> <span class="tok-str">.\\scripts\\Build-AppIcon.ps1</span>',
+          cli:
+            '<span class="tok-comment"># Arayüzü açmadan profili simüle et (sisteme yazmaz)</span>\n' +
+            '<span class="tok-cmd">.\\WinLab.bat</span> <span class="tok-flag">-Profile</span> <span class="tok-str">"profilim.json"</span> <span class="tok-flag">-Silent -DryRun</span>\n\n' +
+            '<span class="tok-comment"># Profili sessizce uygula (otomatik geri yükleme noktasıyla)</span>\n' +
+            '<span class="tok-cmd">.\\WinLab.bat</span> <span class="tok-flag">-Profile</span> <span class="tok-str">"profilim.json"</span> <span class="tok-flag">-Silent -Mode</span> <span class="tok-str">Apply</span>\n\n' +
+            '<span class="tok-comment"># Aynı profili sessizce geri al (çıkış kodu: 0 başarılı, 1 hata)</span>\n' +
+            '<span class="tok-cmd">.\\WinLab.bat</span> <span class="tok-flag">-Profile</span> <span class="tok-str">"profilim.json"</span> <span class="tok-flag">-Silent -Mode</span> <span class="tok-str">Undo</span>\n\n' +
+            '<span class="tok-comment"># Derlenmiş .exe tüm CLI bayraklarını destekler</span>\n' +
+            '<span class="tok-cmd">.\\dist\\WinLab.exe</span> <span class="tok-flag">-Profile</span> <span class="tok-str">"profilim.json"</span>',
+          updater:
+            '<span class="tok-comment">// config\\update.json (yerel kullanımda manifestUrl boş bırakılabilir)</span>\n' +
+            '{\n' +
+            '  <span class="tok-cmd">"appName"</span>: <span class="tok-str">"WinLab"</span>,\n' +
+            '  <span class="tok-cmd">"currentVersion"</span>: <span class="tok-str">"0.1.0-beta"</span>,\n' +
+            '  <span class="tok-cmd">"channel"</span>: <span class="tok-str">"beta"</span>,\n' +
+            '  <span class="tok-cmd">"repoUrl"</span>: <span class="tok-str">"https://github.com/&lt;kullanici&gt;/&lt;repo&gt;"</span>,\n' +
+            '  <span class="tok-cmd">"manifestUrl"</span>: <span class="tok-str">"https://raw.githubusercontent.com/&lt;kullanici&gt;/&lt;repo&gt;/main/release-manifest.json"</span>,\n' +
+            '  <span class="tok-cmd">"timeoutSec"</span>: 10\n' +
+            '}\n\n' +
+            '<span class="tok-comment">// Uzak release-manifest.json şeması (64 karakterlik SHA-256 zorunludur)</span>\n' +
+            '{\n' +
+            '  <span class="tok-cmd">"version"</span>: <span class="tok-str">"0.2.0"</span>,\n' +
+            '  <span class="tok-cmd">"releaseDate"</span>: <span class="tok-str">"2026-12-30"</span>,\n' +
+            '  <span class="tok-cmd">"downloadUrl"</span>: <span class="tok-str">"https://github.com/&lt;kullanici&gt;/&lt;repo&gt;/releases/download/v0.2.0/winlab.ps1"</span>,\n' +
+            '  <span class="tok-cmd">"sha256"</span>: <span class="tok-str">"&lt;64-KARAKTER-HEX-SHA256&gt;"</span>\n' +
+            '}'
+        },
+        en: {
+          quick:
+            '<span class="tok-comment"># 1. Direct launch (auto-compiles changes, opens UAC + live console)</span>\n' +
+            '<span class="tok-cmd">.\\WinLab.bat</span>\n\n' +
+            '<span class="tok-comment"># 2. Compile the single-file PowerShell script and run AST validation</span>\n' +
+            '<span class="tok-cmd">powershell.exe</span> <span class="tok-flag">-NoProfile -ExecutionPolicy Bypass -File</span> <span class="tok-str">.\\Compile.ps1</span>\n\n' +
+            '<span class="tok-comment"># 3. Compile and launch immediately</span>\n' +
+            '<span class="tok-cmd">powershell.exe</span> <span class="tok-flag">-NoProfile -ExecutionPolicy Bypass -File</span> <span class="tok-str">.\\Compile.ps1</span> <span class="tok-flag">-Run</span>',
+          exe:
+            '<span class="tok-comment"># Builds dist\\WinLab.exe with multi-res .ico (16/32/48/256) + UAC manifest</span>\n' +
+            '<span class="tok-cmd">.\\ExeOlustur.bat</span>\n\n' +
+            '<span class="tok-comment"># Non-interactive build for CI or automation (no pause)</span>\n' +
+            '<span class="tok-cmd">.\\ExeOlustur.bat</span> <span class="tok-flag">/nopause</span>\n\n' +
+            '<span class="tok-comment"># Regenerate the application icon standalone</span>\n' +
+            '<span class="tok-cmd">powershell.exe</span> <span class="tok-flag">-NoProfile -ExecutionPolicy Bypass -File</span> <span class="tok-str">.\\scripts\\Build-AppIcon.ps1</span>',
+          cli:
+            '<span class="tok-comment"># Simulate a profile without opening the GUI (no system changes)</span>\n' +
+            '<span class="tok-cmd">.\\WinLab.bat</span> <span class="tok-flag">-Profile</span> <span class="tok-str">"profile.json"</span> <span class="tok-flag">-Silent -DryRun</span>\n\n' +
+            '<span class="tok-comment"># Apply a profile silently (with automatic restore point)</span>\n' +
+            '<span class="tok-cmd">.\\WinLab.bat</span> <span class="tok-flag">-Profile</span> <span class="tok-str">"profile.json"</span> <span class="tok-flag">-Silent -Mode</span> <span class="tok-str">Apply</span>\n\n' +
+            '<span class="tok-comment"># Revert the same profile silently (exit code: 0 ok, 1 error)</span>\n' +
+            '<span class="tok-cmd">.\\WinLab.bat</span> <span class="tok-flag">-Profile</span> <span class="tok-str">"profile.json"</span> <span class="tok-flag">-Silent -Mode</span> <span class="tok-str">Undo</span>\n\n' +
+            '<span class="tok-comment"># Compiled .exe supports all CLI flags</span>\n' +
+            '<span class="tok-cmd">.\\dist\\WinLab.exe</span> <span class="tok-flag">-Profile</span> <span class="tok-str">"profile.json"</span>',
+          updater:
+            '<span class="tok-comment">// config\\update.json (leave manifestUrl empty for offline local use)</span>\n' +
+            '{\n' +
+            '  <span class="tok-cmd">"appName"</span>: <span class="tok-str">"WinLab"</span>,\n' +
+            '  <span class="tok-cmd">"currentVersion"</span>: <span class="tok-str">"0.1.0-beta"</span>,\n' +
+            '  <span class="tok-cmd">"channel"</span>: <span class="tok-str">"beta"</span>,\n' +
+            '  <span class="tok-cmd">"repoUrl"</span>: <span class="tok-str">"https://github.com/&lt;user&gt;/&lt;repo&gt;"</span>,\n' +
+            '  <span class="tok-cmd">"manifestUrl"</span>: <span class="tok-str">"https://raw.githubusercontent.com/&lt;user&gt;/&lt;repo&gt;/main/release-manifest.json"</span>,\n' +
+            '  <span class="tok-cmd">"timeoutSec"</span>: 10\n' +
+            '}\n\n' +
+            '<span class="tok-comment">// Remote release-manifest.json schema (64-char SHA-256 required)</span>\n' +
+            '{\n' +
+            '  <span class="tok-cmd">"version"</span>: <span class="tok-str">"0.2.0"</span>,\n' +
+            '  <span class="tok-cmd">"releaseDate"</span>: <span class="tok-str">"2026-12-30"</span>,\n' +
+            '  <span class="tok-cmd">"downloadUrl"</span>: <span class="tok-str">"https://github.com/&lt;user&gt;/&lt;repo&gt;/releases/download/v0.2.0/winlab.ps1"</span>,\n' +
+            '  <span class="tok-cmd">"sha256"</span>: <span class="tok-str">"&lt;64-CHAR-HEX-SHA256&gt;"</span>\n' +
+            '}'
+        }
+      };
+
+      function renderCodePanels() {
+        var pack = codeSnippets[currentLang] || codeSnippets.tr;
+        ['quick', 'exe', 'cli', 'updater'].forEach(function (key) {
+          var el = document.getElementById('pre-' + key);
+          if (el) el.innerHTML = pack[key];
+        });
+      }
+
+      var activeCodeKey = 'quick';
+      var codeTabs = document.querySelectorAll('.code-tab');
+      var copyBtn = document.getElementById('activeCopyBtn');
+      var copyIconSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+      var checkIconSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+      var copyResetTimer = null;
+
+      function syncCopyDefault() {
+        copyBtn.classList.remove('copied');
+        copyBtn.innerHTML = copyIconSvg + '<span id="copyBtnLabel">' + t('setup.copy') + '</span>';
+      }
+
+      codeTabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          activeCodeKey = tab.getAttribute('data-code');
+          codeTabs.forEach(function (tabEl) {
+            var act = tabEl === tab;
+            tabEl.classList.toggle('active', act);
+            tabEl.setAttribute('aria-selected', act ? 'true' : 'false');
+          });
+          document.querySelectorAll('.code-panel').forEach(function (panel) {
+            panel.classList.toggle('active', panel.id === 'code-' + activeCodeKey);
+          });
+        });
+      });
+
+      copyBtn.addEventListener('click', function () {
+        var pre = document.getElementById('pre-' + activeCodeKey);
+        if (!pre) return;
+        var txt = pre.textContent;
+        function showCopied() {
+          clearTimeout(copyResetTimer);
+          copyBtn.classList.add('copied');
+          copyBtn.innerHTML = checkIconSvg + '<span>' + t('setup.copied') + '</span>';
+          copyResetTimer = setTimeout(syncCopyDefault, 1800);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(showCopied).catch(function () {});
+        } else {
+          var ta = document.createElement('textarea');
+          ta.value = txt;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); showCopied(); } catch (e) {}
+          document.body.removeChild(ta);
+        }
+      });
+
+      // 10. Full TR / EN Language Switcher & Startup Beta Modal
+      var langToggle = document.getElementById('langToggle');
+      var langOptTr = document.getElementById('langOptTr');
+      var langOptEn = document.getElementById('langOptEn');
+      var modalLangToggle = document.getElementById('modalLangToggle');
+      var modalLangEn = document.getElementById('modalLangEn');
+      var modalLangTr = document.getElementById('modalLangTr');
+      var betaModal = document.getElementById('betaModal');
+      var betaModalContinue = document.getElementById('betaModalContinue');
+      var metaDescEl = document.getElementById('metaDesc');
+
+      function applyLanguage(lang) {
+        currentLang = lang === 'tr' ? 'tr' : 'en';
+        root.setAttribute('lang', currentLang);
+        document.title = t('pageTitle');
+        if (metaDescEl) metaDescEl.setAttribute('content', t('metaDesc'));
+
+        langOptTr.classList.toggle('active', currentLang === 'tr');
+        langOptEn.classList.toggle('active', currentLang === 'en');
+        langToggle.setAttribute('aria-pressed', currentLang === 'tr' ? 'true' : 'false');
+        if (modalLangTr && modalLangEn) {
+          modalLangTr.classList.toggle('active', currentLang === 'tr');
+          modalLangEn.classList.toggle('active', currentLang === 'en');
+        }
+
+        document.querySelectorAll('[data-i18n]').forEach(function (el) {
+          var key = el.getAttribute('data-i18n');
+          el.textContent = t(key);
+        });
+        document.querySelectorAll('[data-i18n-html]').forEach(function (el) {
+          var key = el.getAttribute('data-i18n-html');
+          el.innerHTML = t(key);
+        });
+
+        cmdSearchEl.setAttribute('placeholder', t('win.palPlaceholder'));
+        syncThemeUI();
+        renderDiff(activeDiffMode);
+        if (consolePlayedOnce) playConsoleStream(true);
+        renderPalette(cmdSearchEl.value);
+        buildHubRail();
+        renderHub(activeHubId);
+        renderCats(activeCatGroup);
+        renderProfiles();
+        renderCodePanels();
+        syncCopyDefault();
+      }
+
+      function toggleLanguage() {
+        var next = currentLang === 'en' ? 'tr' : 'en';
+        try { localStorage.setItem('winlab-docs-lang', next); } catch (e) {}
+        applyLanguage(next);
+      }
+
+      langToggle.addEventListener('click', toggleLanguage);
+      if (modalLangToggle) modalLangToggle.addEventListener('click', toggleLanguage);
+
+      function closeBetaModal() {
+        if (!betaModal || betaModal.hidden) return;
+        betaModal.hidden = true;
+        document.body.classList.remove('modal-open');
+      }
+
+      if (betaModal && betaModalContinue) {
+        document.body.classList.add('modal-open');
+        betaModalContinue.addEventListener('click', closeBetaModal);
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && !betaModal.hidden) closeBetaModal();
+        });
+        setTimeout(function () {
+          try { betaModalContinue.focus(); } catch (e) {}
+        }, 60);
+      }
+
+      // Initialize UI in active language (default: English)
+      applyLanguage(currentLang);
+    })();
+  </script>
+</body>
+</html>
