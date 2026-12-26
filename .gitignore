@@ -1,0 +1,35 @@
+# Logs & temporary files
+*.log
+*.tmp
+*.bak
+*.bak.*
+*~
+
+# OS & Explorer metadata
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+
+# Local verification & scratch scripts
+verify_*.ps1
+
+# Local editor / IDE state
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Local user profiles & backups
+*.reg
+session-snapshot.json
+applied-history.json
+benchmarks.json
+custom-tweaks.json
+prefs.json
+
+# Keep official release build outputs tracked
+!dist/WinLab.exe
+!dist/winlab.ps1
+!assets/winlab.ico
+!docs/index.html
